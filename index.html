@@ -351,14 +351,20 @@
 
     .routine-item {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 8px;
-      padding: 9px 11px;
+      padding: 10px 11px;
       border-radius: 14px;
       background: var(--bg);
       border: 1px solid transparent;
       border-left: 3px solid var(--blue);
       transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .routine-item .ox-group,
+    .routine-item .routine-time,
+    .routine-item .del-btn {
+      margin-top: 2px;
     }
 
     .routine-item.done {
@@ -402,9 +408,10 @@
     .routine-text {
       flex: 1;
       font-size: 17px;
-      line-height: 1.5;
+      line-height: 1.55;
       min-width: 0;
-      word-break: break-word;
+      word-break: keep-all;
+      overflow-wrap: break-word;
     }
 
     /* Progress Bar */
@@ -525,13 +532,19 @@
 
     .todo-item {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 9px;
       padding: 10px 12px;
       border-radius: 14px;
       background: var(--bg);
       border: 1px solid transparent;
       transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .todo-item .ox-group,
+    .todo-item .star-btn,
+    .todo-item .del-btn {
+      margin-top: 2px;
     }
 
     .todo-item.priority {
@@ -610,8 +623,9 @@
 
     .todo-text {
       font-size: 17px;
-      line-height: 1.5;
-      word-break: break-word;
+      line-height: 1.55;
+      word-break: keep-all;
+      overflow-wrap: break-word;
     }
 
     .todo-item.done .todo-text {
@@ -692,11 +706,13 @@
       background: transparent;
       color: var(--ink);
       font-family: "Hahmlet", "Pretendard", serif;
-      font-size: 17px;
+      font-size: 17.5px;
       font-weight: 600;
       padding: 6px 2px 10px;
       margin-bottom: 12px;
       outline: none;
+      word-break: keep-all;
+      overflow-wrap: break-word;
     }
 
     .diary-title-input::placeholder {
@@ -713,16 +729,18 @@
       background: repeating-linear-gradient(
         to bottom,
         var(--bg) 0px,
-        var(--bg) 27px,
-        var(--line) 28px
+        var(--bg) 29px,
+        var(--line) 30px
       );
       background-attachment: local;
       color: var(--ink);
       font-family: inherit;
-      font-size: 14.5px;
-      line-height: 28px;
+      font-size: 16px;
+      line-height: 30px;
       resize: vertical;
       outline: none;
+      word-break: keep-all;
+      overflow-wrap: break-word;
     }
 
     .diary-textarea:focus {
@@ -789,9 +807,11 @@
     }
 
     .thought-text {
-      font-size: 13.5px;
+      font-size: 15.5px;
+      line-height: 1.55;
       white-space: pre-wrap;
-      word-break: break-word;
+      word-break: keep-all;
+      overflow-wrap: break-word;
       flex: 1;
     }
 

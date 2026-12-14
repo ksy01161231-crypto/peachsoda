@@ -1567,15 +1567,24 @@
         };
       }
 
+      function getMoodList(d) {
+        if (!d) return [];
+        if (Array.isArray(d.moods)) return d.moods;
+        if (typeof d.mood === "string" && d.mood.trim()) return [d.mood.trim()];
+        return [];
+      }
+
       function saveDiary(dateStr, data) {
+        const moods = getMoodList(data);
         const clean = {
           date: dateStr,
-          mood: data.mood || "",
+          moods: moods,
+          mood: moods.join(" · "),
           title: data.title || "",
           body: data.body || "",
           updatedAt: new Date().toISOString()
         };
-        if (!clean.mood && !clean.title.trim() && !clean.body.trim()) {
+        if (moods.length === 0 && !clean.title.trim() && !clean.body.trim()) {
           store.removeItem(DIARY_PREFIX + dateStr);
         } else {
           store.setItem(DIARY_PREFIX + dateStr, JSON.stringify(clean));
@@ -1827,14 +1836,15 @@
 
       function renderDiary() {
         const d = getDiary(currentDate);
+        const moods = getMoodList(d);
         diaryTitle.value = d.title || "";
         diaryBody.value = d.body || "";
         charCount.textContent = (d.body || "").length + "자";
-        diaryMoodBadge.textContent = d.mood ? d.mood : "기분 선택";
+        diaryMoodBadge.textContent = moods.length ? moods.join(" · ") : "기분 선택";
 
         const chips = moodRow.querySelectorAll(".mood-chip");
         chips.forEach(function (chip) {
-          chip.classList.toggle("active", chip.getAttribute("data-mood") === d.mood);
+          chip.classList.toggle("active", moods.indexOf(chip.getAttribute("data-mood")) !== -1);
         });
       }
 
@@ -1890,10 +1900,13 @@
           if (!k) continue;
           if (k.indexOf(DIARY_PREFIX) === 0) {
             const p = safeParse(store.getItem(k));
-            if (p && (p.title || p.body || p.mood)) {
+            const pMoods = getMoodList(p);
+            if (p && (p.title || p.body || pMoods.length > 0)) {
               const e = ensure(p.date);
               e.diary = true;
-              if (p.mood) e.mood = p.mood.split(" ")[0];
+              if (pMoods.length > 0) {
+                e.mood = pMoods.slice(0, 2).map(function (m) { return m.split(" ")[0]; }).join("");
+              }
             }
           } else if (k.indexOf(TODO_PREFIX) === 0) {
             const p = safeParse(store.getItem(k));
@@ -2064,7 +2077,7 @@
           const k = keys[i];
           if (k && k.indexOf(DIARY_PREFIX) === 0) {
             const parsed = safeParse(store.getItem(k));
-            if (parsed && (parsed.title || parsed.body || parsed.mood)) {
+            if (parsed && (parsed.title || parsed.body || getMoodList(parsed).length > 0)) {
               entries.push(parsed);
             }
           }
@@ -2087,9 +2100,10 @@
 
           const top = document.createElement("div");
           top.className = "archive-top";
+          const entryMoods = getMoodList(entry);
           top.innerHTML =
             "<span>" + prettyDate(entry.date) + " · " + entry.date + "</span>" +
-            "<span>" + (entry.mood || "") + "</span>";
+            "<span>" + (entryMoods.join(" · ")) + "</span>";
 
           const title = document.createElement("div");
           title.className = "archive-title";
@@ -2344,7 +2358,15 @@
         if (!btn) return;
         const d = getDiary(currentDate);
         const picked = btn.getAttribute("data-mood");
-        d.mood = d.mood === picked ? "" : picked;
+        const moods = getMoodList(d).slice();
+        const idx = moods.indexOf(picked);
+        if (idx !== -1) {
+          moods.splice(idx, 1);
+        } else {
+          moods.push(picked);
+        }
+        d.moods = moods;
+        d.mood = moods.join(" · ");
         saveDiary(currentDate, d);
         renderDiary();
       });

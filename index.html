@@ -110,29 +110,18 @@
 
     .save-pill {
       font-size: 12px;
-      color: #2b8252;
-      background: rgba(43, 130, 82, 0.12);
-      padding: 4px 10px;
+      color: var(--sage);
+      background: var(--sage-soft);
+      padding: 3px 9px;
       border-radius: 999px;
       font-weight: 600;
-      opacity: 0.95;
-      transition: all 0.25s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      .save-pill {
-        color: #72e4a2;
-        background: rgba(114, 228, 162, 0.15);
-      }
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
     }
 
     .save-pill.saving {
-      color: var(--accent);
-      background: var(--accent-soft);
-      transform: scale(1.04);
+      opacity: 1;
     }
 
     .backup-box {
@@ -816,21 +805,15 @@
 
     .diary-textarea {
       width: 100%;
-      min-height: 200px;
+      min-height: 220px;
       border: 1px solid var(--line);
       border-radius: 14px;
       padding: 14px;
-      background: repeating-linear-gradient(
-        to bottom,
-        var(--bg) 0px,
-        var(--bg) 29px,
-        var(--line) 30px
-      );
-      background-attachment: local;
+      background: var(--bg);
       color: var(--ink);
       font-family: inherit;
-      font-size: 16px;
-      line-height: 30px;
+      font-size: 16.5px;
+      line-height: 1.65;
       resize: vertical;
       outline: none;
       word-break: keep-all;
@@ -1219,7 +1202,7 @@
     <header class="topbar">
       <div class="brand">
         <h1 class="brand-title">🍑🫧 피치소다</h1>
-        <span id="savePill" class="save-pill">🟢 2분 자동 저장 켜짐</span>
+        <span id="savePill" class="save-pill">저장됨 ✓</span>
       </div>
       <div class="view-tabs" role="tablist">
         <button class="view-tab active" data-view="today" role="tab">오늘 기록</button>
@@ -1460,8 +1443,8 @@
         <div class="important-star-box">
           <div class="important-star-title">⭐ 주의사항! 꼭 기억해 주세요</div>
           <div class="important-star-body">
-            피치소다는 쓰는 즉시 &amp; 2분마다 폰에 자동 저장되지만, 폰 설정에서 <strong>인터넷 사용 기록·사이트 데이터 삭제</strong>를 하거나 앱을 지우면 기록도 함께 사라져요.<br />
-            중요한 날이나 폰을 바꾸기 전엔 아래 버튼으로 <strong>백업 파일</strong>을 꼭 저장해 두세요!
+            🟢 <strong>2분 자동 저장 켜짐</strong> — 피치소다는 쓰는 즉시 &amp; 2분마다 폰에 자동으로 안전 저장돼요.<br />
+            다만 폰 설정에서 <strong>인터넷 사용 기록·사이트 데이터 삭제</strong>를 하거나 앱을 지우면 기록도 함께 사라지니, 중요한 날이나 폰을 바꾸기 전엔 아래 버튼으로 <strong>백업 파일</strong>을 꼭 저장해 두세요!
           </div>
         </div>
         <div class="backup-title">💾 내 소중한 기록 영구 보관</div>
@@ -1601,13 +1584,12 @@
       const archiveEmpty = document.getElementById("archiveEmpty");
 
       function flashSaved(customMsg) {
-        savePill.textContent = customMsg || "저장 완료 ✨";
+        savePill.textContent = customMsg || "저장됨 ✓";
         savePill.classList.add("saving");
         clearTimeout(saveTimer);
         saveTimer = setTimeout(function () {
           savePill.classList.remove("saving");
-          savePill.textContent = "🟢 2분 자동 저장 켜짐";
-        }, 1800);
+        }, 1200);
       }
 
       function safeParse(raw) {

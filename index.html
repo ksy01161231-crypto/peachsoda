@@ -4,12 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>피치소다</title>
-  <meta name="theme-color" content="#e85d8a" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="피치소다" />
   <style>
     :root {
       --bg: #fdf3f7;
@@ -1257,6 +1251,45 @@
       box-shadow: var(--shadow);
     }
 
+    .page-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 6px;
+    }
+
+    .page-box {
+      min-width: 38px;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 2px solid #ffc7dd;
+      background: #fff;
+      color: var(--pink-deep);
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .page-box:active {
+      transform: scale(0.94);
+    }
+
+    .page-box.active {
+      background: linear-gradient(135deg, #ff7eb3 0%, #58b8ff 100%);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(255, 111, 174, 0.28);
+    }
+
     .hidden {
       display: none !important;
     }
@@ -1324,6 +1357,7 @@
             </form>
 
             <ul class="routine-list" id="routineList"></ul>
+            <div class="page-bar hidden" id="routinePager"></div>
             <div class="empty-box hidden" id="routineEmpty">
               오늘 하루 일과를 시간대별로 가볍게 적어보세요!
             </div>
@@ -1364,6 +1398,7 @@
             </div>
 
             <ul class="todo-list" id="todoList"></ul>
+            <div class="page-bar hidden" id="todoPager"></div>
             <div class="empty-box hidden" id="todoEmpty">
               아직 적힌 할 일이 없어요.<br />위에서 하나 바로 추가해 보세요!
             </div>
@@ -1599,6 +1634,7 @@
       const routineTime = document.getElementById("routineTime");
       const routineInput = document.getElementById("routineInput");
       const routineList = document.getElementById("routineList");
+      const routinePager = document.getElementById("routinePager");
       const routineEmpty = document.getElementById("routineEmpty");
       const routineCountBadge = document.getElementById("routineCountBadge");
 
@@ -1606,6 +1642,7 @@
       const todoInput = document.getElementById("todoInput");
       const starToggle = document.getElementById("starToggle");
       const todoList = document.getElementById("todoList");
+      const todoPager = document.getElementById("todoPager");
       const todoEmpty = document.getElementById("todoEmpty");
       const todoCountBadge = document.getElementById("todoCountBadge");
       const todoProgress = document.getElementById("todoProgress");
@@ -1900,17 +1937,48 @@
         return parts.join(" · ") + " / " + items.length;
       }
 
+      const PAGE_SIZE = 5;
+      let routinePage = 1;
+      let todoPage = 1;
+
+      function renderPager(pagerEl, totalItems, currentPage, onSelect) {
+        const totalPages = Math.ceil(totalItems / PAGE_SIZE);
+        pagerEl.innerHTML = "";
+        if (totalPages <= 1) {
+          pagerEl.classList.add("hidden");
+          return;
+        }
+        pagerEl.classList.remove("hidden");
+        for (let p = 1; p <= totalPages; p++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "page-box" + (p === currentPage ? " active" : "");
+          btn.textContent = String(p);
+          btn.addEventListener("click", function () {
+            onSelect(p);
+          });
+          pagerEl.appendChild(btn);
+        }
+      }
+
       function renderRoutines() {
         const items = getRoutinesForDay(currentDate);
         routineCountBadge.textContent = formatStatusBadge(items);
         routineList.innerHTML = "";
         if (items.length === 0) {
           routineEmpty.classList.remove("hidden");
+          routinePager.classList.add("hidden");
           return;
         }
         routineEmpty.classList.add("hidden");
 
-        items.forEach(function (item) {
+        const totalPages = Math.ceil(items.length / PAGE_SIZE);
+        if (routinePage > totalPages) routinePage = totalPages;
+        if (routinePage < 1) routinePage = 1;
+        const start = (routinePage - 1) * PAGE_SIZE;
+        const pageItems = items.slice(start, start + PAGE_SIZE);
+
+        pageItems.forEach(function (item) {
           const st = getItemStatus(item);
           const li = document.createElement("li");
           li.className = "routine-item" + (st === "done" ? " done" : st === "hold" ? " hold" : st === "missed" ? " missed" : "");
@@ -1942,6 +2010,10 @@
           li.appendChild(del);
           routineList.appendChild(li);
         });
+        renderPager(routinePager, items.length, routinePage, function (p) {
+          routinePage = p;
+          renderRoutines();
+        });
       }
 
       function renderTodos() {
@@ -1964,11 +2036,18 @@
         todoList.innerHTML = "";
         if (visible.length === 0) {
           todoEmpty.classList.remove("hidden");
+          todoPager.classList.add("hidden");
           return;
         }
         todoEmpty.classList.add("hidden");
 
-        visible.forEach(function (item) {
+        const totalPages = Math.ceil(visible.length / PAGE_SIZE);
+        if (todoPage > totalPages) todoPage = totalPages;
+        if (todoPage < 1) todoPage = 1;
+        const start = (todoPage - 1) * PAGE_SIZE;
+        const pageVisible = visible.slice(start, start + PAGE_SIZE);
+
+        pageVisible.forEach(function (item) {
           const st = getItemStatus(item);
           const li = document.createElement("li");
           li.className = "todo-item" + (st === "done" ? " done" : st === "hold" ? " hold" : st === "missed" ? " missed" : "") + (item.priority === "high" ? " priority" : "");
@@ -2003,6 +2082,10 @@
           li.appendChild(body);
           li.appendChild(del);
           todoList.appendChild(li);
+        });
+        renderPager(todoPager, visible.length, todoPage, function (p) {
+          todoPage = p;
+          renderTodos();
         });
       }
 
@@ -2493,6 +2576,9 @@
         };
         saveItem(ROUTINE_PREFIX, item);
         routineInput.value = "";
+        const rItems = getRoutinesForDay(currentDate);
+        const rIdx = rItems.findIndex(function (x) { return x.id === item.id; });
+        routinePage = rIdx >= 0 ? Math.floor(rIdx / PAGE_SIZE) + 1 : Math.ceil(rItems.length / PAGE_SIZE);
         renderRoutines();
       });
 
@@ -2521,12 +2607,18 @@
         isStarred = false;
         starToggle.classList.remove("active");
         starToggle.textContent = "☆";
+        const allT = getAllTodos();
+        const visT = todoFilter === "day" ? allT.filter(function (t) { return t.date === currentDate; })
+          : todoFilter === "undone" ? allT.filter(function (t) { return getItemStatus(t) !== "done"; }) : allT;
+        const tIdx = visT.findIndex(function (x) { return x.id === item.id; });
+        todoPage = tIdx >= 0 ? Math.floor(tIdx / PAGE_SIZE) + 1 : Math.ceil(visT.length / PAGE_SIZE);
         renderTodos();
       });
 
       document.querySelectorAll(".filter-chip").forEach(function (chip) {
         chip.addEventListener("click", function () {
           todoFilter = chip.getAttribute("data-filter");
+          todoPage = 1;
           document.querySelectorAll(".filter-chip").forEach(function (c) {
             c.classList.toggle("active", c === chip);
           });
@@ -2699,12 +2791,12 @@
       renderAll();
     })();
   </script>
-  <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js").catch(function () {});
-      });
-    }
-  </script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function() {
+    navigator.serviceWorker.register("./sw.js").catch(function() {});
+  });
+}
+</script>
 </body>
 </html>

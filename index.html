@@ -1,0 +1,2352 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>피치소다</title>
+  <meta name="theme-color" content="#e85d8a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="피치소다" />
+  <style>
+    :root {
+      --bg: #fdf3f7;
+      --paper: #fffbfd;
+      --paper-2: #f9e6ee;
+      --ink: #2d2028;
+      --ink-soft: #785f6d;
+      --ink-faint: #b39aa8;
+      --line: #f1d8e4;
+      --accent: #e85d8a;
+      --accent-soft: rgba(232, 93, 138, 0.13);
+      --sage: #49a6db;
+      --sage-soft: rgba(73, 166, 219, 0.14);
+      --gold: #e89464;
+      --blue: #52aee0;
+      --blue-soft: rgba(82, 174, 224, 0.14);
+      --shadow: 0 10px 28px rgba(218, 122, 165, 0.11);
+      --radius: 22px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1a1317;
+        --paper: #241b20;
+        --paper-2: #30232a;
+        --ink: #faedf3;
+        --ink-soft: #c7acb9;
+        --ink-faint: #846b78;
+        --line: #3d2d36;
+        --accent: #ff82ab;
+        --accent-soft: rgba(255, 130, 171, 0.17);
+        --sage: #6bc4f2;
+        --sage-soft: rgba(107, 196, 242, 0.17);
+        --gold: #f0ab7d;
+        --blue: #75cbf5;
+        --blue-soft: rgba(117, 203, 245, 0.17);
+        --shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 4%, rgba(255, 168, 203, 0.28), transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(135, 206, 250, 0.25), transparent 40%);
+      background-attachment: fixed;
+      color: var(--ink);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      line-height: 1.55;
+      min-height: 100%;
+    }
+
+    body {
+      padding: 18px 16px calc(36px + env(safe-area-inset-bottom));
+    }
+
+    .app {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-family: "Jua", "Pretendard", sans-serif;
+      font-size: 24px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      margin: 0;
+      background: linear-gradient(120deg, var(--accent), var(--blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .save-pill {
+      font-size: 12px;
+      color: var(--sage);
+      background: var(--sage-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .save-pill.show {
+      opacity: 1;
+    }
+
+    .view-tabs {
+      display: flex;
+      background: var(--paper-2);
+      padding: 4px;
+      border-radius: 999px;
+      gap: 4px;
+    }
+
+    .view-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .view-tab.active {
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Date Bar */
+    .datebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      gap: 8px;
+    }
+
+    .date-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .date-label {
+      font-family: "Hahmlet", "Pretendard", serif;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+    .date-sub {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin-left: 4px;
+    }
+
+    .date-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .today-btn {
+      border: 1px solid var(--line);
+      background: var(--paper-2);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .today-btn.is-today {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: transparent;
+    }
+
+    /* Main Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 820px) {
+      .grid {
+        grid-template-columns: 1fr 1.15fr;
+        align-items: start;
+      }
+      .col-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-width: 0;
+      }
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .badge {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      background: var(--paper-2);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* Routine / Daily Schedule */
+    .routine-form {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: nowrap;
+    }
+
+    .time-input {
+      width: 96px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 9px 8px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      outline: none;
+      flex-shrink: 0;
+    }
+
+    .time-input:focus {
+      border-color: var(--blue);
+    }
+
+    .routine-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .routine-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 1px solid transparent;
+      border-left: 3px solid var(--blue);
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .routine-item.done {
+      background: rgba(59, 130, 246, 0.13);
+      border-color: rgba(59, 130, 246, 0.35);
+      border-left-color: #3b82f6;
+    }
+
+    .routine-item.done .routine-text {
+      text-decoration: line-through;
+      color: var(--ink-soft);
+    }
+
+    .routine-item.hold {
+      background: rgba(102, 204, 82, 0.16);
+      border-color: rgba(102, 204, 82, 0.4);
+      border-left-color: #52c43a;
+    }
+
+    .routine-item.missed {
+      background: rgba(239, 68, 68, 0.13);
+      border-color: rgba(239, 68, 68, 0.35);
+      border-left-color: #ef4444;
+    }
+
+    .routine-item.missed .routine-text {
+      color: var(--ink-soft);
+    }
+
+    .routine-time {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--blue);
+      background: var(--paper);
+      padding: 2px 7px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .routine-text {
+      flex: 1;
+      font-size: 14px;
+      min-width: 0;
+      word-break: break-word;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      height: 7px;
+      background: var(--paper-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--blue));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Todo Input */
+    .todo-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .todo-input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .todo-input:focus {
+      border-color: var(--accent);
+    }
+
+    .star-toggle {
+      width: 40px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink-faint);
+      border-radius: 12px;
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .star-toggle.active {
+      color: var(--gold);
+      border-color: var(--gold);
+      background: rgba(201, 138, 44, 0.12);
+    }
+
+    .add-btn {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 0 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .add-btn.blue {
+      background: var(--blue);
+    }
+
+    .add-btn:active {
+      transform: scale(0.97);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+
+    .todo-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .todo-item.priority {
+      border-color: rgba(232, 148, 100, 0.45);
+    }
+
+    .todo-item.done {
+      background: rgba(59, 130, 246, 0.13);
+      border-color: rgba(59, 130, 246, 0.35);
+    }
+
+    .todo-item.hold {
+      background: rgba(102, 204, 82, 0.16);
+      border-color: rgba(102, 204, 82, 0.42);
+    }
+
+    .todo-item.missed {
+      background: rgba(239, 68, 68, 0.13);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .ox-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .ox-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: var(--paper);
+      color: var(--ink-faint);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1;
+      transition: all 0.15s ease;
+      padding: 0;
+    }
+
+    .ox-btn:active {
+      transform: scale(0.92);
+    }
+
+    .ox-btn.ox-o.active {
+      background: #3b82f6;
+      border-color: #3b82f6;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35);
+    }
+
+    .ox-btn.ox-h.active {
+      background: #52c43a;
+      border-color: #52c43a;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(82, 196, 58, 0.35);
+    }
+
+    .ox-btn.ox-x.active {
+      background: #ef4444;
+      border-color: #ef4444;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(239, 68, 68, 0.35);
+    }
+
+    .todo-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .todo-text {
+      font-size: 14px;
+      word-break: break-word;
+    }
+
+    .todo-item.done .todo-text {
+      text-decoration: line-through;
+      color: var(--ink-soft);
+    }
+
+    .todo-item.missed .todo-text {
+      color: var(--ink-soft);
+    }
+
+    .todo-meta {
+      font-size: 11px;
+      color: var(--ink-soft);
+      margin-top: 2px;
+    }
+
+    .del-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-faint);
+      font-size: 16px;
+      line-height: 1;
+      padding: 2px 6px;
+      cursor: pointer;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .del-btn:hover {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 18px 12px;
+      color: var(--ink-soft);
+      font-size: 13px;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+    }
+
+    /* Diary & Thoughts Section */
+    .mood-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .mood-chip {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .mood-chip.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .diary-title-input {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      font-family: "Hahmlet", "Pretendard", serif;
+      font-size: 17px;
+      font-weight: 600;
+      padding: 6px 2px 10px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .diary-title-input::placeholder {
+      color: var(--ink-faint);
+      font-weight: 400;
+    }
+
+    .diary-textarea {
+      width: 100%;
+      min-height: 200px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      background: repeating-linear-gradient(
+        to bottom,
+        var(--bg) 0px,
+        var(--bg) 27px,
+        var(--line) 28px
+      );
+      background-attachment: local;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14.5px;
+      line-height: 28px;
+      resize: vertical;
+      outline: none;
+    }
+
+    .diary-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .diary-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .prompt-btn {
+      border: 1px solid var(--line);
+      background: var(--paper-2);
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .char-count {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      color: var(--ink-faint);
+    }
+
+    .prompt-hint {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--paper-2);
+      font-size: 13px;
+      color: var(--ink-soft);
+      display: none;
+    }
+
+    .prompt-hint.show {
+      display: block;
+    }
+
+    /* Quick Thoughts inside Diary */
+    .thoughts-divider {
+      border: none;
+      border-top: 1px solid var(--line);
+      margin: 18px 0 14px;
+    }
+
+    .thought-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      margin-top: 8px;
+    }
+
+    .thought-text {
+      font-size: 13.5px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      flex: 1;
+    }
+
+    .thought-time {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      color: var(--ink-faint);
+      margin-top: 2px;
+    }
+
+    /* Year / Month / Day Calendar Explorer */
+    .cal-steps {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .decade-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .decade-tab {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .decade-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(232, 93, 138, 0.3);
+    }
+
+    .cal-step-btn {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cal-step-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .cal-title-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: "Hahmlet", "Pretendard", serif;
+      font-size: 19px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .cal-title-btn:hover {
+      background: var(--paper-2);
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .cal-title {
+      font-family: "Hahmlet", "Pretendard", serif;
+      font-size: 19px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 600px) {
+      .month-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .month-card {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--ink);
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .month-card:active {
+      transform: scale(0.97);
+    }
+
+    .month-card.current-month {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .month-num {
+      font-family: "Hahmlet", "Pretendard", serif;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .month-stats {
+      font-size: 12px;
+      color: var(--ink-soft);
+      min-height: 18px;
+    }
+
+    .weekdays-row {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-bottom: 6px;
+      width: 100%;
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      width: 100%;
+    }
+
+    .day-cell {
+      width: 100%;
+      min-width: 0;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      padding: 4px 2px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .day-cell.empty {
+      border: none;
+      background: transparent;
+      cursor: default;
+    }
+
+    .day-cell.is-today {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .day-cell.is-selected {
+      background: var(--accent-soft);
+    }
+
+    .day-num {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .day-cell.sun .day-num {
+      color: var(--accent);
+    }
+
+    .day-cell.sat .day-num {
+      color: var(--blue);
+    }
+
+    .day-dots {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      min-height: 14px;
+      font-size: 11px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .dot.diary { background: var(--accent); }
+    .dot.todo { background: var(--sage); }
+    .dot.routine { background: var(--blue); }
+
+    /* Archive View */
+    .archive-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .archive-item {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 16px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      color: inherit;
+      font-family: inherit;
+      box-shadow: var(--shadow);
+    }
+
+    .archive-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+
+    .archive-title {
+      font-family: "Hahmlet", "Pretendard", serif;
+      font-size: 15.5px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .archive-snippet {
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Chat Link Footer */
+    .assistant-bar {
+      margin-top: 18px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chat-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 9px 14px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1 class="brand-title">🍑🫧 피치소다</h1>
+        <span id="savePill" class="save-pill">저장됨 ✓</span>
+      </div>
+      <div class="view-tabs" role="tablist">
+        <button class="view-tab active" data-view="today" role="tab">오늘 기록</button>
+        <button class="view-tab" data-view="calendar" role="tab">연·월 달력</button>
+        <button class="view-tab" data-view="archive" role="tab">모아보기</button>
+      </div>
+    </header>
+
+    <!-- Day Editor View -->
+    <div id="todayView">
+      <div class="datebar">
+        <div class="date-nav">
+          <button class="icon-btn" id="prevDayBtn" aria-label="이전 날짜">‹</button>
+          <div class="date-label" id="dateLabel" title="달력에서 날짜 고르기"></div>
+          <button class="icon-btn" id="nextDayBtn" aria-label="다음 날짜">›</button>
+        </div>
+        <div class="date-actions">
+          <button class="today-btn" id="openCalBtn">📅 달력</button>
+          <button class="today-btn" id="goTodayBtn">오늘</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="col-stack">
+          <!-- Daily Routine / Schedule -->
+          <section class="card">
+            <div class="card-head">
+              <h2 class="card-title">⏰ 하루 일과</h2>
+              <span class="badge" id="routineCountBadge">0개</span>
+            </div>
+
+            <form class="routine-form" id="routineForm">
+              <input
+                id="routineTime"
+                class="time-input"
+                type="time"
+                aria-label="시간"
+              />
+              <input
+                id="routineInput"
+                class="todo-input"
+                type="text"
+                placeholder="일과·일정 적기 (예: 카페에서 작업)"
+                autocomplete="off"
+              />
+              <button type="submit" class="add-btn blue">추가</button>
+            </form>
+
+            <ul class="routine-list" id="routineList"></ul>
+            <div class="empty-box hidden" id="routineEmpty">
+              오늘 하루 일과를 시간대별로 가볍게 적어보세요!
+            </div>
+          </section>
+
+          <!-- To-Do Card -->
+          <section class="card">
+            <div class="card-head">
+              <h2 class="card-title">✅ 해야 할 일</h2>
+              <span class="badge" id="todoCountBadge">0 / 0</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="todoProgress"></div>
+            </div>
+
+            <form class="todo-form" id="todoForm">
+              <input
+                id="todoInput"
+                class="todo-input"
+                type="text"
+                placeholder="해야 할 일 적고 추가..."
+                autocomplete="off"
+              />
+              <button
+                type="button"
+                id="starToggle"
+                class="star-toggle"
+                title="중요 표시"
+                aria-label="중요 표시"
+              >☆</button>
+              <button type="submit" class="add-btn">추가</button>
+            </form>
+
+            <div class="filter-row">
+              <button type="button" class="filter-chip active" data-filter="day">이 날 할 일</button>
+              <button type="button" class="filter-chip" data-filter="undone">남은 것 전부</button>
+              <button type="button" class="filter-chip" data-filter="all">전체</button>
+            </div>
+
+            <ul class="todo-list" id="todoList"></ul>
+            <div class="empty-box hidden" id="todoEmpty">
+              아직 적힌 할 일이 없어요. 위에서 하나 바로 추가해 보세요!
+            </div>
+          </section>
+        </div>
+
+        <!-- Diary & Thoughts Card -->
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">✍️ 일기 &amp; 내 생각</h2>
+            <span class="badge" id="diaryMoodBadge">기분 선택</span>
+          </div>
+
+          <div class="mood-row" id="moodRow">
+            <button type="button" class="mood-chip" data-mood="🥰 행복">🥰 행복</button>
+            <button type="button" class="mood-chip" data-mood="😊 좋음">😊 좋음</button>
+            <button type="button" class="mood-chip" data-mood="💓 설렘">💓 설렘</button>
+            <button type="button" class="mood-chip" data-mood="✨ 뿌듯">✨ 뿌듯</button>
+            <button type="button" class="mood-chip" data-mood="😌 평온">😌 평온</button>
+            <button type="button" class="mood-chip" data-mood="🔥 의욕">🔥 의욕</button>
+            <button type="button" class="mood-chip" data-mood="☁️ 멍때림">☁️ 멍때림</button>
+            <button type="button" class="mood-chip" data-mood="🥱 나른">🥱 나른</button>
+            <button type="button" class="mood-chip" data-mood="🫠 피곤">🫠 피곤</button>
+            <button type="button" class="mood-chip" data-mood="💭 생각많음">💭 생각많음</button>
+            <button type="button" class="mood-chip" data-mood="🥺 속상">🥺 속상</button>
+            <button type="button" class="mood-chip" data-mood="😢 울적">😢 울적</button>
+            <button type="button" class="mood-chip" data-mood="😤 짜증">😤 짜증</button>
+            <button type="button" class="mood-chip" data-mood="😣 불안">😣 불안</button>
+            <button type="button" class="mood-chip" data-mood="🤧 아픔">🤧 아픔</button>
+          </div>
+
+          <input
+            id="diaryTitle"
+            class="diary-title-input"
+            type="text"
+            placeholder="오늘을 한 줄로 적는다면?"
+          />
+
+          <textarea
+            id="diaryBody"
+            class="diary-textarea"
+            placeholder="오늘 있었던 일, 떠오른 생각, 작은 메모까지 제한 없이 편하게 적어 보세요. 입력하는 대로 바로 저장돼요."
+          ></textarea>
+
+          <div class="diary-foot">
+            <button type="button" class="prompt-btn" id="promptIdeaBtn">💡 쓸 거리 추천</button>
+            <span class="char-count" id="charCount">0자</span>
+          </div>
+          <div class="prompt-hint" id="promptHint"></div>
+
+          <hr class="thoughts-divider" />
+          <div class="card-head" style="margin-bottom: 10px;">
+            <h3 class="card-title" style="font-size: 14.5px;">💭 짧은 생각 조각</h3>
+            <span class="badge" id="thoughtCountBadge">0개</span>
+          </div>
+          <form class="todo-form" id="thoughtForm">
+            <input
+              id="thoughtInput"
+              class="todo-input"
+              type="text"
+              placeholder="문득 떠오른 생각 바로 메모하기..."
+              autocomplete="off"
+            />
+            <button type="submit" class="add-btn">메모</button>
+          </form>
+          <div id="thoughtList"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Year -> Month -> Day Calendar View -->
+    <div id="calendarView" class="hidden">
+      <div class="cal-steps">
+        <button type="button" class="cal-step-btn" id="calStepYear">연도별</button>
+        <button type="button" class="cal-step-btn" id="calStepMonth">달별</button>
+        <button type="button" class="cal-step-btn" id="calStepDay">날짜별</button>
+      </div>
+
+      <!-- Years Grid -->
+      <div class="card hidden" id="yearsCard">
+        <div class="cal-header">
+          <div class="date-nav">
+            <button class="icon-btn" id="prevYearRangeBtn" aria-label="이전 10년 묶음">‹</button>
+            <h2 class="cal-title" id="calYearRangeTitle">2026년 ~ 2035년</h2>
+            <button class="icon-btn" id="nextYearRangeBtn" aria-label="다음 10년 묶음">›</button>
+          </div>
+          <button class="today-btn" id="jumpThisYearBtn">올해(2026년)</button>
+        </div>
+        <div class="decade-tabs" id="decadeTabs"></div>
+        <div class="month-grid" id="yearsGrid"></div>
+      </div>
+
+      <!-- Year -> Months -->
+      <div class="card" id="yearCard">
+        <div class="cal-header">
+          <div class="date-nav">
+            <button class="icon-btn" id="prevYearBtn" aria-label="이전 연도">‹</button>
+            <button type="button" class="cal-title-btn" id="calYearTitle" title="연도 선택하기">2026년 ▾</button>
+            <button class="icon-btn" id="nextYearBtn" aria-label="다음 연도">›</button>
+          </div>
+          <button class="today-btn" id="jumpThisMonthBtn">이번 달(2026.12)</button>
+        </div>
+        <div class="month-grid" id="monthGrid"></div>
+      </div>
+
+      <!-- Month -> Days -->
+      <div class="card hidden" id="monthCard">
+        <div class="cal-header">
+          <div class="date-nav">
+            <button class="icon-btn" id="prevMonthBtn" aria-label="이전 달">‹</button>
+            <button type="button" class="cal-title-btn" id="calMonthTitle" title="달 목록으로 가기">2026년 12월 ▾</button>
+            <button class="icon-btn" id="nextMonthBtn" aria-label="다음 달">›</button>
+          </div>
+          <button class="today-btn" id="backToYearBtn">달 목록</button>
+        </div>
+        <div class="weekdays-row">
+          <span style="color: var(--accent);">일</span>
+          <span>월</span>
+          <span>화</span>
+          <span>수</span>
+          <span>목</span>
+          <span>금</span>
+          <span style="color: var(--blue);">토</span>
+        </div>
+        <div class="days-grid" id="daysGrid"></div>
+        <div style="margin-top: 12px; font-size: 12px; color: var(--ink-soft); display: flex; gap: 12px; flex-wrap: wrap;">
+          <span>● <span style="color: var(--accent);">주황</span> 일기</span>
+          <span>● <span style="color: var(--sage);">초록</span> 할 일</span>
+          <span>● <span style="color: var(--blue);">파랑</span> 하루 일과</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Archive View -->
+    <div id="archiveView" class="hidden">
+      <div class="archive-list" id="archiveList"></div>
+      <div class="empty-box hidden" id="archiveEmpty">
+        아직 저장된 일기가 없어요. 오늘 기록부터 한 줄 남겨보세요!
+      </div>
+    </div>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const DIARY_PREFIX = "diary:";
+      const TODO_PREFIX = "todo:";
+      const ROUTINE_PREFIX = "routine:";
+      const THOUGHT_PREFIX = "thought:";
+      const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+      const PROMPTS = [
+        "오늘 하루 중 가장 기분 좋았던 순간 하나는 뭐였나요?",
+        "오늘 미뤄뒀지만 내일은 꼭 끝내고 싶은 한 가지는?",
+        "요즘 머릿속을 제일 많이 차지하는 생각이나 아이디어가 있나요?",
+        "오늘 스스로한테 칭찬해 주고 싶은 작은 일 하나!",
+        "내일의 나에게 짧게 한마디 남긴다면?"
+      ];
+
+      function formatDateStr(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+
+      function parseDateStr(str) {
+        const parts = str.split("-").map(Number);
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function prettyDate(str) {
+        const d = parseDateStr(str);
+        return (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + WEEKDAYS[d.getDay()] + ")";
+      }
+
+      const DECADES = [
+        { label: "2026~2035년 (10년)", start: 2026, end: 2035 },
+        { label: "2036~2045년 (10년)", start: 2036, end: 2045 },
+        { label: "2046~2055년 (10년)", start: 2046, end: 2055 },
+        { label: "2056~2060년 (5년)", start: 2056, end: 2060 }
+      ];
+
+      function getDecadeIdxForYear(y) {
+        for (let i = 0; i < DECADES.length; i++) {
+          if (y >= DECADES[i].start && y <= DECADES[i].end) return i;
+        }
+        return 0;
+      }
+
+      const nowDate = new Date();
+      const todayStr = formatDateStr(nowDate);
+      let currentDate = todayStr;
+      let calYear = Math.max(2026, Math.min(2060, nowDate.getFullYear()));
+      let calMonth = nowDate.getMonth() + 1;
+      let currentDecadeIdx = getDecadeIdxForYear(calYear);
+      let calMode = "months"; // "years" | "months" | "days"
+      let todoFilter = "day";
+      let isStarred = false;
+      let promptIdx = -1;
+      let saveTimer = null;
+
+      // Elements
+      const savePill = document.getElementById("savePill");
+      const dateLabel = document.getElementById("dateLabel");
+      const goTodayBtn = document.getElementById("goTodayBtn");
+      const openCalBtn = document.getElementById("openCalBtn");
+      const prevDayBtn = document.getElementById("prevDayBtn");
+      const nextDayBtn = document.getElementById("nextDayBtn");
+
+      const routineForm = document.getElementById("routineForm");
+      const routineTime = document.getElementById("routineTime");
+      const routineInput = document.getElementById("routineInput");
+      const routineList = document.getElementById("routineList");
+      const routineEmpty = document.getElementById("routineEmpty");
+      const routineCountBadge = document.getElementById("routineCountBadge");
+
+      const todoForm = document.getElementById("todoForm");
+      const todoInput = document.getElementById("todoInput");
+      const starToggle = document.getElementById("starToggle");
+      const todoList = document.getElementById("todoList");
+      const todoEmpty = document.getElementById("todoEmpty");
+      const todoCountBadge = document.getElementById("todoCountBadge");
+      const todoProgress = document.getElementById("todoProgress");
+
+      const moodRow = document.getElementById("moodRow");
+      const diaryMoodBadge = document.getElementById("diaryMoodBadge");
+      const diaryTitle = document.getElementById("diaryTitle");
+      const diaryBody = document.getElementById("diaryBody");
+      const charCount = document.getElementById("charCount");
+      const promptIdeaBtn = document.getElementById("promptIdeaBtn");
+      const promptHint = document.getElementById("promptHint");
+
+      const thoughtForm = document.getElementById("thoughtForm");
+      const thoughtInput = document.getElementById("thoughtInput");
+      const thoughtList = document.getElementById("thoughtList");
+      const thoughtCountBadge = document.getElementById("thoughtCountBadge");
+
+      const todayView = document.getElementById("todayView");
+      const calendarView = document.getElementById("calendarView");
+      const archiveView = document.getElementById("archiveView");
+      const calStepYear = document.getElementById("calStepYear");
+      const calStepMonth = document.getElementById("calStepMonth");
+      const calStepDay = document.getElementById("calStepDay");
+      const yearsCard = document.getElementById("yearsCard");
+      const decadeTabs = document.getElementById("decadeTabs");
+      const yearCard = document.getElementById("yearCard");
+      const monthCard = document.getElementById("monthCard");
+      const calYearRangeTitle = document.getElementById("calYearRangeTitle");
+      const yearsGrid = document.getElementById("yearsGrid");
+      const prevYearRangeBtn = document.getElementById("prevYearRangeBtn");
+      const nextYearRangeBtn = document.getElementById("nextYearRangeBtn");
+      const jumpThisYearBtn = document.getElementById("jumpThisYearBtn");
+      const calYearTitle = document.getElementById("calYearTitle");
+      const calMonthTitle = document.getElementById("calMonthTitle");
+      const monthGrid = document.getElementById("monthGrid");
+      const daysGrid = document.getElementById("daysGrid");
+      const prevYearBtn = document.getElementById("prevYearBtn");
+      const nextYearBtn = document.getElementById("nextYearBtn");
+      const jumpThisMonthBtn = document.getElementById("jumpThisMonthBtn");
+      const prevMonthBtn = document.getElementById("prevMonthBtn");
+      const nextMonthBtn = document.getElementById("nextMonthBtn");
+      const backToYearBtn = document.getElementById("backToYearBtn");
+
+      const archiveList = document.getElementById("archiveList");
+      const archiveEmpty = document.getElementById("archiveEmpty");
+
+      function flashSaved() {
+        savePill.classList.add("show");
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(function () {
+          savePill.classList.remove("show");
+        }, 1200);
+      }
+
+      function safeParse(raw) {
+        if (!raw) return null;
+        try {
+          return JSON.parse(raw);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function makeId() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      }
+
+      // Safe storage wrapper for environments where window.localStorage is blocked (e.g. file:/// on Android)
+      const memoryStore = {};
+      let isStorageAvailable = false;
+      try {
+        const testKey = "__test_store__";
+        window.localStorage.setItem(testKey, "1");
+        window.localStorage.removeItem(testKey);
+        isStorageAvailable = true;
+      } catch (e) {
+        isStorageAvailable = false;
+      }
+
+      const store = {
+        getItem: function (k) {
+          if (isStorageAvailable) {
+            try { return window.localStorage.getItem(k); } catch (e) {}
+          }
+          return Object.prototype.hasOwnProperty.call(memoryStore, k) ? memoryStore[k] : null;
+        },
+        setItem: function (k, v) {
+          if (isStorageAvailable) {
+            try { window.localStorage.setItem(k, v); return; } catch (e) {}
+          }
+          memoryStore[k] = String(v);
+        },
+        removeItem: function (k) {
+          if (isStorageAvailable) {
+            try { window.localStorage.removeItem(k); return; } catch (e) {}
+          }
+          delete memoryStore[k];
+        },
+        getKeys: function () {
+          if (isStorageAvailable) {
+            try {
+              const arr = [];
+              for (let i = 0; i < window.localStorage.length; i++) {
+                const key = window.localStorage.key(i);
+                if (key) arr.push(key);
+              }
+              return arr;
+            } catch (e) {}
+          }
+          return Object.keys(memoryStore);
+        }
+      };
+
+      // --- Storage helpers ---
+      function getDiary(dateStr) {
+        return safeParse(store.getItem(DIARY_PREFIX + dateStr)) || {
+          date: dateStr,
+          mood: "",
+          title: "",
+          body: "",
+          updatedAt: ""
+        };
+      }
+
+      function saveDiary(dateStr, data) {
+        const clean = {
+          date: dateStr,
+          mood: data.mood || "",
+          title: data.title || "",
+          body: data.body || "",
+          updatedAt: new Date().toISOString()
+        };
+        if (!clean.mood && !clean.title.trim() && !clean.body.trim()) {
+          store.removeItem(DIARY_PREFIX + dateStr);
+        } else {
+          store.setItem(DIARY_PREFIX + dateStr, JSON.stringify(clean));
+        }
+        flashSaved();
+      }
+
+      function getItemsByPrefix(prefix) {
+        const items = [];
+        const keys = store.getKeys();
+        for (let i = 0; i < keys.length; i++) {
+          const k = keys[i];
+          if (k && k.indexOf(prefix) === 0) {
+            const parsed = safeParse(store.getItem(k));
+            if (parsed && parsed.id) items.push(parsed);
+          }
+        }
+        return items;
+      }
+
+      function getAllTodos() {
+        const items = getItemsByPrefix(TODO_PREFIX);
+        items.sort(function (a, b) {
+          if (a.done !== b.done) return a.done ? 1 : -1;
+          if ((a.priority === "high") !== (b.priority === "high")) {
+            return a.priority === "high" ? -1 : 1;
+          }
+          return (b.createdAt || "").localeCompare(a.createdAt || "");
+        });
+        return items;
+      }
+
+      function getRoutinesForDay(dateStr) {
+        return getItemsByPrefix(ROUTINE_PREFIX)
+          .filter(function (r) { return r.date === dateStr; })
+          .sort(function (a, b) {
+            const ta = a.time || "99:99";
+            const tb = b.time || "99:99";
+            if (ta !== tb) return ta.localeCompare(tb);
+            return (a.createdAt || "").localeCompare(b.createdAt || "");
+          });
+      }
+
+      function getThoughtsForDay(dateStr) {
+        return getItemsByPrefix(THOUGHT_PREFIX)
+          .filter(function (t) { return t.date === dateStr; })
+          .sort(function (a, b) {
+            return (b.createdAt || "").localeCompare(a.createdAt || "");
+          });
+      }
+
+      function saveItem(prefix, item) {
+        store.setItem(prefix + item.id, JSON.stringify(item));
+        flashSaved();
+      }
+
+      function deleteItem(prefix, id) {
+        store.removeItem(prefix + id);
+        flashSaved();
+      }
+
+      // --- Render Day View ---
+      function renderDateBar() {
+        dateLabel.innerHTML =
+          prettyDate(currentDate) +
+          ' <span class="date-sub">' + currentDate + "</span>";
+        if (currentDate === todayStr) {
+          goTodayBtn.classList.add("is-today");
+          goTodayBtn.textContent = "오늘";
+        } else {
+          goTodayBtn.classList.remove("is-today");
+          goTodayBtn.textContent = "오늘로";
+        }
+      }
+
+      function getItemStatus(item) {
+        if (item.status === "done" || item.status === "hold" || item.status === "missed") return item.status;
+        if (item.done) return "done";
+        return "pending";
+      }
+
+      function createOxGroup(item, prefix, onUpdate) {
+        const st = getItemStatus(item);
+        const group = document.createElement("div");
+        group.className = "ox-group";
+
+        const oBtn = document.createElement("button");
+        oBtn.type = "button";
+        oBtn.className = "ox-btn ox-o" + (st === "done" ? " active" : "");
+        oBtn.setAttribute("aria-label", "한 일 (파랑)");
+        oBtn.title = "한 일";
+        oBtn.textContent = "○";
+        oBtn.addEventListener("click", function () {
+          const next = getItemStatus(item) === "done" ? "pending" : "done";
+          item.status = next;
+          item.done = next === "done";
+          saveItem(prefix, item);
+          onUpdate();
+        });
+
+        const hBtn = document.createElement("button");
+        hBtn.type = "button";
+        hBtn.className = "ox-btn ox-h" + (st === "hold" ? " active" : "");
+        hBtn.setAttribute("aria-label", "보류 · 나중에 (연두)");
+        hBtn.title = "보류/나중에";
+        hBtn.textContent = "△";
+        hBtn.addEventListener("click", function () {
+          const next = getItemStatus(item) === "hold" ? "pending" : "hold";
+          item.status = next;
+          item.done = false;
+          saveItem(prefix, item);
+          onUpdate();
+        });
+
+        const xBtn = document.createElement("button");
+        xBtn.type = "button";
+        xBtn.className = "ox-btn ox-x" + (st === "missed" ? " active" : "");
+        xBtn.setAttribute("aria-label", "안 한 일 (빨강)");
+        xBtn.title = "안 한 일";
+        xBtn.textContent = "✕";
+        xBtn.addEventListener("click", function () {
+          const next = getItemStatus(item) === "missed" ? "pending" : "missed";
+          item.status = next;
+          item.done = false;
+          saveItem(prefix, item);
+          onUpdate();
+        });
+
+        group.appendChild(oBtn);
+        group.appendChild(hBtn);
+        group.appendChild(xBtn);
+        return group;
+      }
+
+      function formatStatusBadge(items) {
+        if (items.length === 0) return "0개";
+        const d = items.filter(function (i) { return getItemStatus(i) === "done"; }).length;
+        const h = items.filter(function (i) { return getItemStatus(i) === "hold"; }).length;
+        const m = items.filter(function (i) { return getItemStatus(i) === "missed"; }).length;
+        const parts = ["○ " + d];
+        if (h > 0) parts.push("△ " + h);
+        if (m > 0) parts.push("✕ " + m);
+        return parts.join(" · ") + " / " + items.length;
+      }
+
+      function renderRoutines() {
+        const items = getRoutinesForDay(currentDate);
+        routineCountBadge.textContent = formatStatusBadge(items);
+        routineList.innerHTML = "";
+        if (items.length === 0) {
+          routineEmpty.classList.remove("hidden");
+          return;
+        }
+        routineEmpty.classList.add("hidden");
+
+        items.forEach(function (item) {
+          const st = getItemStatus(item);
+          const li = document.createElement("li");
+          li.className = "routine-item" + (st === "done" ? " done" : st === "hold" ? " hold" : st === "missed" ? " missed" : "");
+
+          li.appendChild(createOxGroup(item, ROUTINE_PREFIX, renderRoutines));
+
+          if (item.time) {
+            const tm = document.createElement("span");
+            tm.className = "routine-time";
+            tm.textContent = item.time;
+            li.appendChild(tm);
+          }
+
+          const txt = document.createElement("span");
+          txt.className = "routine-text";
+          txt.textContent = item.text;
+
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "del-btn";
+          del.setAttribute("aria-label", "삭제");
+          del.textContent = "×";
+          del.addEventListener("click", function () {
+            deleteItem(ROUTINE_PREFIX, item.id);
+            renderRoutines();
+          });
+
+          li.appendChild(txt);
+          li.appendChild(del);
+          routineList.appendChild(li);
+        });
+      }
+
+      function renderTodos() {
+        const all = getAllTodos();
+        const dayTodos = all.filter(function (t) {
+          return t.date === currentDate;
+        });
+        const doneCount = dayTodos.filter(function (t) { return getItemStatus(t) === "done"; }).length;
+        todoCountBadge.textContent = dayTodos.length === 0 ? "0 / 0" : formatStatusBadge(dayTodos);
+        const pct = dayTodos.length ? Math.round((doneCount / dayTodos.length) * 100) : 0;
+        todoProgress.style.width = pct + "%";
+
+        let visible = all;
+        if (todoFilter === "day") {
+          visible = dayTodos;
+        } else if (todoFilter === "undone") {
+          visible = all.filter(function (t) { return getItemStatus(t) !== "done"; });
+        }
+
+        todoList.innerHTML = "";
+        if (visible.length === 0) {
+          todoEmpty.classList.remove("hidden");
+          return;
+        }
+        todoEmpty.classList.add("hidden");
+
+        visible.forEach(function (item) {
+          const st = getItemStatus(item);
+          const li = document.createElement("li");
+          li.className = "todo-item" + (st === "done" ? " done" : st === "hold" ? " hold" : st === "missed" ? " missed" : "") + (item.priority === "high" ? " priority" : "");
+
+          li.appendChild(createOxGroup(item, TODO_PREFIX, renderTodos));
+
+          const body = document.createElement("div");
+          body.className = "todo-body";
+
+          const textEl = document.createElement("div");
+          textEl.className = "todo-text";
+          textEl.textContent = (item.priority === "high" ? "⭐ " : "") + item.text;
+          body.appendChild(textEl);
+
+          if (todoFilter !== "day") {
+            const meta = document.createElement("div");
+            meta.className = "todo-meta";
+            meta.textContent = item.date === todayStr ? "오늘 (" + item.date + ")" : item.date;
+            body.appendChild(meta);
+          }
+
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "del-btn";
+          del.setAttribute("aria-label", "삭제");
+          del.textContent = "×";
+          del.addEventListener("click", function () {
+            deleteItem(TODO_PREFIX, item.id);
+            renderTodos();
+          });
+
+          li.appendChild(body);
+          li.appendChild(del);
+          todoList.appendChild(li);
+        });
+      }
+
+      function renderDiary() {
+        const d = getDiary(currentDate);
+        diaryTitle.value = d.title || "";
+        diaryBody.value = d.body || "";
+        charCount.textContent = (d.body || "").length + "자";
+        diaryMoodBadge.textContent = d.mood ? d.mood : "기분 선택";
+
+        const chips = moodRow.querySelectorAll(".mood-chip");
+        chips.forEach(function (chip) {
+          chip.classList.toggle("active", chip.getAttribute("data-mood") === d.mood);
+        });
+      }
+
+      function renderThoughts() {
+        const items = getThoughtsForDay(currentDate);
+        thoughtCountBadge.textContent = items.length + "개";
+        thoughtList.innerHTML = "";
+        items.forEach(function (item) {
+          const box = document.createElement("div");
+          box.className = "thought-item";
+
+          const left = document.createElement("div");
+          left.style.flex = "1";
+          left.style.minWidth = "0";
+
+          const txt = document.createElement("div");
+          txt.className = "thought-text";
+          txt.textContent = item.text;
+
+          const tm = document.createElement("div");
+          tm.className = "thought-time";
+          tm.textContent = item.timeLabel || "";
+
+          left.appendChild(txt);
+          if (item.timeLabel) left.appendChild(tm);
+
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "del-btn";
+          del.setAttribute("aria-label", "삭제");
+          del.textContent = "×";
+          del.addEventListener("click", function () {
+            deleteItem(THOUGHT_PREFIX, item.id);
+            renderThoughts();
+          });
+
+          box.appendChild(left);
+          box.appendChild(del);
+          thoughtList.appendChild(box);
+        });
+      }
+
+      // --- Calendar Helpers ---
+      function collectDayActivityMap() {
+        const map = {};
+        function ensure(d) {
+          if (!map[d]) map[d] = { diary: false, mood: "", todo: 0, routine: 0, thought: 0 };
+          return map[d];
+        }
+        const keys = store.getKeys();
+        for (let i = 0; i < keys.length; i++) {
+          const k = keys[i];
+          if (!k) continue;
+          if (k.indexOf(DIARY_PREFIX) === 0) {
+            const p = safeParse(store.getItem(k));
+            if (p && (p.title || p.body || p.mood)) {
+              const e = ensure(p.date);
+              e.diary = true;
+              if (p.mood) e.mood = p.mood.split(" ")[0];
+            }
+          } else if (k.indexOf(TODO_PREFIX) === 0) {
+            const p = safeParse(store.getItem(k));
+            if (p && p.date) ensure(p.date).todo++;
+          } else if (k.indexOf(ROUTINE_PREFIX) === 0) {
+            const p = safeParse(store.getItem(k));
+            if (p && p.date) ensure(p.date).routine++;
+          } else if (k.indexOf(THOUGHT_PREFIX) === 0) {
+            const p = safeParse(store.getItem(k));
+            if (p && p.date) ensure(p.date).thought++;
+          }
+        }
+        return map;
+      }
+
+      function renderCalendar() {
+        const map = collectDayActivityMap();
+        calStepYear.textContent = "연도별 (" + calYear + ")";
+        calStepMonth.textContent = "달별 (" + calMonth + "월)";
+        calStepDay.textContent = "날짜별";
+        calStepYear.classList.toggle("active", calMode === "years");
+        calStepMonth.classList.toggle("active", calMode === "months");
+        calStepDay.classList.toggle("active", calMode === "days");
+
+        yearsCard.classList.toggle("hidden", calMode !== "years");
+        yearCard.classList.toggle("hidden", calMode !== "months");
+        monthCard.classList.toggle("hidden", calMode !== "days");
+
+        if (calMode === "years") {
+          const curDecade = DECADES[currentDecadeIdx];
+          calYearRangeTitle.textContent = curDecade.start + "년 ~ " + curDecade.end + "년";
+          jumpThisYearBtn.textContent = "올해(2026년)";
+
+          prevYearRangeBtn.disabled = currentDecadeIdx === 0;
+          nextYearRangeBtn.disabled = currentDecadeIdx === DECADES.length - 1;
+          prevYearRangeBtn.style.opacity = currentDecadeIdx === 0 ? "0.4" : "1";
+          nextYearRangeBtn.style.opacity = currentDecadeIdx === DECADES.length - 1 ? "0.4" : "1";
+
+          decadeTabs.innerHTML = "";
+          DECADES.forEach(function (dec, idx) {
+            const tabBtn = document.createElement("button");
+            tabBtn.type = "button";
+            tabBtn.className = "decade-tab" + (idx === currentDecadeIdx ? " active" : "");
+            tabBtn.textContent = dec.label;
+            tabBtn.addEventListener("click", function () {
+              currentDecadeIdx = idx;
+              renderCalendar();
+            });
+            decadeTabs.appendChild(tabBtn);
+          });
+
+          yearsGrid.innerHTML = "";
+          for (let y = curDecade.start; y <= curDecade.end; y++) {
+            const prefix = y + "-";
+            let recordedDays = 0;
+            Object.keys(map).forEach(function (d) {
+              if (d.indexOf(prefix) === 0) recordedDays++;
+            });
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "month-card" + (y === calYear ? " current-month" : "");
+            btn.innerHTML =
+              '<span class="month-num">' + y + "년</span>" +
+              '<span class="month-stats">' + (recordedDays > 0 ? "기록 " + recordedDays + "일" : "비어 있음") + "</span>";
+            btn.addEventListener("click", function () {
+              calYear = y;
+              currentDecadeIdx = getDecadeIdxForYear(calYear);
+              calMode = "months";
+              renderCalendar();
+            });
+            yearsGrid.appendChild(btn);
+          }
+        } else if (calMode === "months") {
+          calYearTitle.textContent = calYear + "년 ▾";
+          jumpThisMonthBtn.textContent = "이번 달(" + nowDate.getFullYear() + "." + (nowDate.getMonth() + 1) + ")";
+
+          monthGrid.innerHTML = "";
+          for (let m = 1; m <= 12; m++) {
+            const prefix = calYear + "-" + String(m).padStart(2, "0") + "-";
+            let recordedDays = 0;
+            Object.keys(map).forEach(function (d) {
+              if (d.indexOf(prefix) === 0) recordedDays++;
+            });
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "month-card" + (calYear === nowDate.getFullYear() && m === nowDate.getMonth() + 1 ? " current-month" : "");
+            btn.innerHTML =
+              '<span class="month-num">' + m + "월</span>" +
+              '<span class="month-stats">' + (recordedDays > 0 ? "기록 " + recordedDays + "일" : "비어 있음") + "</span>";
+            btn.addEventListener("click", function () {
+              calMonth = m;
+              calMode = "days";
+              renderCalendar();
+            });
+            monthGrid.appendChild(btn);
+          }
+        } else {
+          calMonthTitle.textContent = calYear + "년 " + calMonth + "월 ▾";
+
+          const startDow = new Date(Date.UTC(calYear, calMonth - 1, 1)).getUTCDay();
+          const lastDate = new Date(Date.UTC(calYear, calMonth, 0)).getUTCDate();
+
+          daysGrid.innerHTML = "";
+          for (let i = 0; i < startDow; i++) {
+            const emptyCell = document.createElement("div");
+            emptyCell.className = "day-cell empty";
+            daysGrid.appendChild(emptyCell);
+          }
+
+          for (let day = 1; day <= lastDate; day++) {
+            const dateStr = calYear + "-" + String(calMonth).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+            const dow = new Date(Date.UTC(calYear, calMonth - 1, day)).getUTCDay();
+            const act = map[dateStr];
+
+            const cell = document.createElement("button");
+            cell.type = "button";
+            cell.className = "day-cell" +
+              (dow === 0 ? " sun" : dow === 6 ? " sat" : "") +
+              (dateStr === todayStr ? " is-today" : "") +
+              (dateStr === currentDate ? " is-selected" : "");
+
+            const numEl = document.createElement("span");
+            numEl.className = "day-num";
+            numEl.textContent = String(day);
+
+            const dotsEl = document.createElement("span");
+            dotsEl.className = "day-dots";
+            if (act) {
+              if (act.mood) {
+                dotsEl.textContent = act.mood;
+              } else {
+                if (act.diary || act.thought > 0) {
+                  const dot = document.createElement("span");
+                  dot.className = "dot diary";
+                  dotsEl.appendChild(dot);
+                }
+                if (act.todo > 0) {
+                  const dot = document.createElement("span");
+                  dot.className = "dot todo";
+                  dotsEl.appendChild(dot);
+                }
+                if (act.routine > 0) {
+                  const dot = document.createElement("span");
+                  dot.className = "dot routine";
+                  dotsEl.appendChild(dot);
+                }
+              }
+            }
+
+            cell.appendChild(numEl);
+            cell.appendChild(dotsEl);
+            cell.addEventListener("click", function () {
+              currentDate = dateStr;
+              switchView("today");
+              renderAll();
+            });
+            daysGrid.appendChild(cell);
+          }
+        }
+      }
+
+      function renderArchive() {
+        const entries = [];
+        const keys = store.getKeys();
+        for (let i = 0; i < keys.length; i++) {
+          const k = keys[i];
+          if (k && k.indexOf(DIARY_PREFIX) === 0) {
+            const parsed = safeParse(store.getItem(k));
+            if (parsed && (parsed.title || parsed.body || parsed.mood)) {
+              entries.push(parsed);
+            }
+          }
+        }
+        entries.sort(function (a, b) {
+          return (b.date || "").localeCompare(a.date || "");
+        });
+
+        archiveList.innerHTML = "";
+        if (entries.length === 0) {
+          archiveEmpty.classList.remove("hidden");
+          return;
+        }
+        archiveEmpty.classList.add("hidden");
+
+        entries.forEach(function (entry) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "archive-item";
+
+          const top = document.createElement("div");
+          top.className = "archive-top";
+          top.innerHTML =
+            "<span>" + prettyDate(entry.date) + " · " + entry.date + "</span>" +
+            "<span>" + (entry.mood || "") + "</span>";
+
+          const title = document.createElement("div");
+          title.className = "archive-title";
+          title.textContent = entry.title || "(제목 없음)";
+
+          const snippet = document.createElement("div");
+          snippet.className = "archive-snippet";
+          snippet.textContent = entry.body || "";
+
+          btn.appendChild(top);
+          btn.appendChild(title);
+          if (entry.body) btn.appendChild(snippet);
+
+          btn.addEventListener("click", function () {
+            currentDate = entry.date;
+            switchView("today");
+            renderAll();
+          });
+
+          archiveList.appendChild(btn);
+        });
+      }
+
+      function renderAll() {
+        renderDateBar();
+        renderRoutines();
+        renderTodos();
+        renderDiary();
+        renderThoughts();
+      }
+
+      function switchView(name) {
+        document.querySelectorAll(".view-tab").forEach(function (tab) {
+          tab.classList.toggle("active", tab.getAttribute("data-view") === name);
+        });
+        todayView.classList.toggle("hidden", name !== "today");
+        calendarView.classList.toggle("hidden", name !== "calendar");
+        archiveView.classList.toggle("hidden", name !== "archive");
+
+        if (name === "calendar") {
+          renderCalendar();
+        } else if (name === "archive") {
+          renderArchive();
+        }
+      }
+
+      // Events
+      document.querySelectorAll(".view-tab").forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          switchView(tab.getAttribute("data-view"));
+        });
+      });
+
+      openCalBtn.addEventListener("click", function () {
+        const d = parseDateStr(currentDate);
+        calYear = d.getFullYear();
+        calMonth = d.getMonth() + 1;
+        calMode = "days";
+        switchView("calendar");
+      });
+
+      dateLabel.addEventListener("click", function () {
+        const d = parseDateStr(currentDate);
+        calYear = d.getFullYear();
+        calMonth = d.getMonth() + 1;
+        calMode = "days";
+        switchView("calendar");
+      });
+
+      prevDayBtn.addEventListener("click", function () {
+        const d = parseDateStr(currentDate);
+        d.setDate(d.getDate() - 1);
+        if (d.getFullYear() >= 2026) {
+          currentDate = formatDateStr(d);
+          renderAll();
+        }
+      });
+
+      nextDayBtn.addEventListener("click", function () {
+        const d = parseDateStr(currentDate);
+        d.setDate(d.getDate() + 1);
+        if (d.getFullYear() <= 2060) {
+          currentDate = formatDateStr(d);
+          renderAll();
+        }
+      });
+
+      goTodayBtn.addEventListener("click", function () {
+        currentDate = todayStr;
+        renderAll();
+      });
+
+      // Calendar navigation
+      calStepYear.addEventListener("click", function () {
+        currentDecadeIdx = getDecadeIdxForYear(calYear);
+        calMode = "years";
+        renderCalendar();
+      });
+
+      calStepMonth.addEventListener("click", function () {
+        calMode = "months";
+        renderCalendar();
+      });
+
+      calStepDay.addEventListener("click", function () {
+        calMode = "days";
+        renderCalendar();
+      });
+
+      prevYearRangeBtn.addEventListener("click", function () {
+        if (currentDecadeIdx > 0) {
+          currentDecadeIdx--;
+          renderCalendar();
+        }
+      });
+
+      nextYearRangeBtn.addEventListener("click", function () {
+        if (currentDecadeIdx < DECADES.length - 1) {
+          currentDecadeIdx++;
+          renderCalendar();
+        }
+      });
+
+      jumpThisYearBtn.addEventListener("click", function () {
+        calYear = 2026;
+        currentDecadeIdx = 0;
+        calMode = "months";
+        renderCalendar();
+      });
+
+      calYearTitle.addEventListener("click", function () {
+        currentDecadeIdx = getDecadeIdxForYear(calYear);
+        calMode = "years";
+        renderCalendar();
+      });
+
+      calMonthTitle.addEventListener("click", function () {
+        calMode = "months";
+        renderCalendar();
+      });
+
+      prevYearBtn.addEventListener("click", function () {
+        if (calYear > 2026) {
+          calYear--;
+          currentDecadeIdx = getDecadeIdxForYear(calYear);
+          renderCalendar();
+        }
+      });
+
+      nextYearBtn.addEventListener("click", function () {
+        if (calYear < 2060) {
+          calYear++;
+          currentDecadeIdx = getDecadeIdxForYear(calYear);
+          renderCalendar();
+        }
+      });
+
+      jumpThisMonthBtn.addEventListener("click", function () {
+        calYear = 2026;
+        calMonth = 12;
+        currentDecadeIdx = 0;
+        calMode = "days";
+        renderCalendar();
+      });
+
+      backToYearBtn.addEventListener("click", function () {
+        calMode = "months";
+        renderCalendar();
+      });
+
+      prevMonthBtn.addEventListener("click", function () {
+        if (calMonth > 1) {
+          calMonth--;
+        } else if (calYear > 2026) {
+          calYear--;
+          calMonth = 12;
+          currentDecadeIdx = getDecadeIdxForYear(calYear);
+        }
+        renderCalendar();
+      });
+
+      nextMonthBtn.addEventListener("click", function () {
+        if (calMonth < 12) {
+          calMonth++;
+        } else if (calYear < 2060) {
+          calYear++;
+          calMonth = 1;
+          currentDecadeIdx = getDecadeIdxForYear(calYear);
+        }
+        renderCalendar();
+      });
+
+      // Routine submit
+      routineForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const text = routineInput.value.trim();
+        if (!text) return;
+        const item = {
+          id: makeId(),
+          date: currentDate,
+          time: routineTime.value || "",
+          text: text,
+          status: "pending",
+          createdAt: new Date().toISOString()
+        };
+        saveItem(ROUTINE_PREFIX, item);
+        routineInput.value = "";
+        renderRoutines();
+      });
+
+      // Todo submit
+      starToggle.addEventListener("click", function () {
+        isStarred = !isStarred;
+        starToggle.classList.toggle("active", isStarred);
+        starToggle.textContent = isStarred ? "★" : "☆";
+      });
+
+      todoForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const text = todoInput.value.trim();
+        if (!text) return;
+        const item = {
+          id: makeId(),
+          date: currentDate,
+          text: text,
+          done: false,
+          status: "pending",
+          priority: isStarred ? "high" : "normal",
+          createdAt: new Date().toISOString()
+        };
+        saveItem(TODO_PREFIX, item);
+        todoInput.value = "";
+        isStarred = false;
+        starToggle.classList.remove("active");
+        starToggle.textContent = "☆";
+        renderTodos();
+      });
+
+      document.querySelectorAll(".filter-chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          todoFilter = chip.getAttribute("data-filter");
+          document.querySelectorAll(".filter-chip").forEach(function (c) {
+            c.classList.toggle("active", c === chip);
+          });
+          renderTodos();
+        });
+      });
+
+      // Diary
+      moodRow.addEventListener("click", function (e) {
+        const btn = e.target.closest(".mood-chip");
+        if (!btn) return;
+        const d = getDiary(currentDate);
+        const picked = btn.getAttribute("data-mood");
+        d.mood = d.mood === picked ? "" : picked;
+        saveDiary(currentDate, d);
+        renderDiary();
+      });
+
+      function onDiaryInput() {
+        const d = getDiary(currentDate);
+        d.title = diaryTitle.value;
+        d.body = diaryBody.value;
+        charCount.textContent = d.body.length + "자";
+        saveDiary(currentDate, d);
+      }
+
+      diaryTitle.addEventListener("input", onDiaryInput);
+      diaryBody.addEventListener("input", onDiaryInput);
+
+      promptIdeaBtn.addEventListener("click", function () {
+        promptIdx = (promptIdx + 1) % PROMPTS.length;
+        promptHint.textContent = "💭 " + PROMPTS[promptIdx];
+        promptHint.classList.add("show");
+      });
+
+      // Quick Thoughts
+      thoughtForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const text = thoughtInput.value.trim();
+        if (!text) return;
+        const d = new Date();
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        const item = {
+          id: makeId(),
+          date: currentDate,
+          text: text,
+          timeLabel: hh + ":" + mm,
+          createdAt: d.toISOString()
+        };
+        saveItem(THOUGHT_PREFIX, item);
+        thoughtInput.value = "";
+        renderThoughts();
+      });
+
+      renderAll();
+    })();
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

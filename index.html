@@ -136,9 +136,9 @@
       background: transparent;
       color: var(--ink-soft);
       font-family: inherit;
-      font-size: 13px;
+      font-size: 14.5px;
       font-weight: 600;
-      padding: 6px 13px;
+      padding: 7px 14px;
       border-radius: 999px;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -232,31 +232,51 @@
       border-color: transparent;
     }
 
-    /* Main Grid */
-    .grid {
+    /* Main Grid & Day Sub-tabs */
+    .day-subtabs {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--paper-2);
+      padding: 5px;
+      border-radius: 18px;
+      margin-bottom: 14px;
+      max-width: 720px;
+      margin-left: auto;
+      margin-right: auto;
     }
 
-    @media (min-width: 820px) {
-      .grid {
-        grid-template-columns: 1fr 1.15fr;
-        align-items: start;
-      }
-      .col-stack {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-        min-width: 0;
-      }
+    .day-subtab {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 11px 6px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      text-align: center;
     }
 
-    .col-stack {
+    .day-subtab.active {
+      background: var(--paper);
+      color: var(--accent);
+      box-shadow: 0 3px 10px rgba(232, 93, 138, 0.14);
+    }
+
+    .grid {
       display: flex;
       flex-direction: column;
       gap: 16px;
-      min-width: 0;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .col-stack {
+      display: contents;
     }
 
     .card {
@@ -277,7 +297,7 @@
     }
 
     .card-title {
-      font-size: 16px;
+      font-size: 18.5px;
       font-weight: 700;
       margin: 0;
       display: flex;
@@ -304,14 +324,14 @@
     }
 
     .time-input {
-      width: 90px;
+      width: 112px;
       border: 1px solid var(--line);
       background: var(--bg);
       color: var(--ink);
       border-radius: 12px;
-      padding: 9px 6px;
+      padding: 10px 6px;
       font-family: "JetBrains Mono", monospace;
-      font-size: 12.5px;
+      font-size: 14px;
       outline: none;
       flex-shrink: 0;
     }
@@ -381,7 +401,8 @@
 
     .routine-text {
       flex: 1;
-      font-size: 14px;
+      font-size: 17px;
+      line-height: 1.5;
       min-width: 0;
       word-break: break-word;
     }
@@ -417,9 +438,9 @@
       background: var(--bg);
       color: var(--ink);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 11px 12px;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 16px;
       outline: none;
     }
 
@@ -588,7 +609,8 @@
     }
 
     .todo-text {
-      font-size: 14px;
+      font-size: 17px;
+      line-height: 1.5;
       word-break: break-word;
     }
 
@@ -626,9 +648,9 @@
 
     .empty-box {
       text-align: center;
-      padding: 18px 12px;
+      padding: 22px 14px;
       color: var(--ink-soft);
-      font-size: 13px;
+      font-size: 15.5px;
       border: 1px dashed var(--line);
       border-radius: 12px;
     }
@@ -646,9 +668,9 @@
       background: var(--bg);
       color: var(--ink-soft);
       font-family: inherit;
-      font-size: 12px;
+      font-size: 14.5px;
       font-weight: 600;
-      padding: 6px 11px;
+      padding: 8px 13px;
       border-radius: 999px;
       cursor: pointer;
       display: inline-flex;
@@ -1106,10 +1128,16 @@
         </div>
       </div>
 
+      <div class="day-subtabs" id="daySubtabs" role="tablist">
+        <button type="button" class="day-subtab active" data-panel="routine">⏰ 하루 일과</button>
+        <button type="button" class="day-subtab" data-panel="todo">✅ 해야 할 일</button>
+        <button type="button" class="day-subtab" data-panel="diary">✍️ 일기·생각</button>
+      </div>
+
       <div class="grid">
         <div class="col-stack">
           <!-- Daily Routine / Schedule -->
-          <section class="card">
+          <section class="card" id="panelRoutine">
             <div class="card-head">
               <h2 class="card-title">⏰ 하루 일과</h2>
               <span class="badge" id="routineCountBadge">0개</span>
@@ -1140,7 +1168,7 @@
           </section>
 
           <!-- To-Do Card -->
-          <section class="card">
+          <section class="card hidden" id="panelTodo">
             <div class="card-head">
               <h2 class="card-title">✅ 해야 할 일</h2>
               <span class="badge" id="todoCountBadge">0 / 0</span>
@@ -1181,7 +1209,7 @@
         </div>
 
         <!-- Diary & Thoughts Card -->
-        <section class="card">
+        <section class="card hidden" id="panelDiary">
           <div class="card-head">
             <h2 class="card-title">✍️ 일기 &amp; 내 생각</h2>
             <span class="badge" id="diaryMoodBadge">기분 선택</span>
@@ -2337,6 +2365,37 @@
         thoughtInput.value = "";
         renderThoughts();
       });
+
+      // Day Sub-tabs (하루 일과 / 해야 할 일 / 일기·생각)
+      const daySubtabs = document.getElementById("daySubtabs");
+      const panelRoutine = document.getElementById("panelRoutine");
+      const panelTodo = document.getElementById("panelTodo");
+      const panelDiary = document.getElementById("panelDiary");
+
+      function switchDayPanel(panelName) {
+        if (!panelRoutine || !panelTodo || !panelDiary) return;
+        panelRoutine.classList.toggle("hidden", panelName !== "routine");
+        panelTodo.classList.toggle("hidden", panelName !== "todo");
+        panelDiary.classList.toggle("hidden", panelName !== "diary");
+        daySubtabs.querySelectorAll(".day-subtab").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-panel") === panelName);
+        });
+        try { sessionStorage.setItem("peachsoda_day_panel", panelName); } catch (e) {}
+      }
+
+      if (daySubtabs) {
+        daySubtabs.addEventListener("click", function (e) {
+          const btn = e.target.closest(".day-subtab");
+          if (!btn) return;
+          switchDayPanel(btn.getAttribute("data-panel"));
+        });
+        try {
+          const savedPanel = sessionStorage.getItem("peachsoda_day_panel");
+          if (savedPanel === "todo" || savedPanel === "diary" || savedPanel === "routine") {
+            switchDayPanel(savedPanel);
+          }
+        } catch (e) {}
+      }
 
       renderAll();
     })();

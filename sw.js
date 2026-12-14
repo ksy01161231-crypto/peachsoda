@@ -1,5 +1,5 @@
 /* 피치소다 service worker: network first, cache fallback (offline ready) */
-const CACHE_NAME = "peachsoda-v3";
+const CACHE_NAME = "peachsoda-v4";
 const PRECACHE_URLS = [
   "./",
   "./index.html",

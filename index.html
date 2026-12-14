@@ -110,17 +110,85 @@
 
     .save-pill {
       font-size: 12px;
-      color: var(--sage);
-      background: var(--sage-soft);
-      padding: 3px 9px;
+      color: #2b8252;
+      background: rgba(43, 130, 82, 0.12);
+      padding: 4px 10px;
       border-radius: 999px;
       font-weight: 600;
-      opacity: 0;
-      transition: opacity 0.2s ease;
+      opacity: 0.95;
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
-    .save-pill.show {
-      opacity: 1;
+    @media (prefers-color-scheme: dark) {
+      .save-pill {
+        color: #72e4a2;
+        background: rgba(114, 228, 162, 0.15);
+      }
+    }
+
+    .save-pill.saving {
+      color: var(--accent);
+      background: var(--accent-soft);
+      transform: scale(1.04);
+    }
+
+    .backup-box {
+      margin-top: 24px;
+      padding: 18px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .backup-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .backup-desc {
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      margin-bottom: 14px;
+      word-break: keep-all;
+      line-height: 1.5;
+    }
+
+    .backup-btns {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .backup-btn {
+      border: none;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .backup-btn.primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .backup-btn.secondary {
+      background: var(--paper-2);
+      color: var(--ink);
+      border: 1px solid var(--line);
     }
 
     .view-tabs {
@@ -1125,7 +1193,7 @@
     <header class="topbar">
       <div class="brand">
         <h1 class="brand-title">🍑🫧 피치소다</h1>
-        <span id="savePill" class="save-pill">저장됨 ✓</span>
+        <span id="savePill" class="save-pill">🟢 2분 자동 저장 켜짐</span>
       </div>
       <div class="view-tabs" role="tablist">
         <button class="view-tab active" data-view="today" role="tab">오늘 기록</button>
@@ -1361,6 +1429,16 @@
       <div class="empty-box hidden" id="archiveEmpty">
         아직 저장된 일기가 없어요. 오늘 기록부터 한 줄 남겨보세요!
       </div>
+
+      <div class="backup-box">
+        <div class="backup-title">💾 내 소중한 기록 영구 보관</div>
+        <div class="backup-desc">피치소다는 글을 쓸 때마다 기기에 2분마다 실시간으로 안전하게 자동 저장돼요. 폰을 바꾸거나 영구 보관하고 싶을 때 파일로 안전하게 백업해 둘 수 있어요!</div>
+        <div class="backup-btns">
+          <button type="button" class="backup-btn primary" id="exportBackupBtn">📥 전체 기록 파일로 백업</button>
+          <label class="backup-btn secondary" for="importBackupInput">📤 백업 파일 불러오기</label>
+          <input type="file" id="importBackupInput" accept=".json" style="display: none;" />
+        </div>
+      </div>
     </div>
 
     </div>
@@ -1489,12 +1567,14 @@
       const archiveList = document.getElementById("archiveList");
       const archiveEmpty = document.getElementById("archiveEmpty");
 
-      function flashSaved() {
-        savePill.classList.add("show");
+      function flashSaved(customMsg) {
+        savePill.textContent = customMsg || "저장 완료 ✨";
+        savePill.classList.add("saving");
         clearTimeout(saveTimer);
         saveTimer = setTimeout(function () {
-          savePill.classList.remove("show");
-        }, 1200);
+          savePill.classList.remove("saving");
+          savePill.textContent = "🟢 2분 자동 저장 켜짐";
+        }, 1800);
       }
 
       function safeParse(raw) {
@@ -2437,6 +2517,67 @@
             switchDayPanel(savedPanel);
           }
         } catch (e) {}
+      }
+
+      // 2분마다 자동 저장 주기 실행
+      setInterval(function () {
+        if (currentDate) {
+          const d = getDiary(currentDate);
+          if (diaryTitle && diaryBody) {
+            d.title = diaryTitle.value;
+            d.body = diaryBody.value;
+            saveDiary(currentDate, d);
+            flashSaved("2분 자동 저장 완료 ✨");
+          }
+        }
+      }, 120000);
+
+      // Backup & Restore
+      const exportBackupBtn = document.getElementById("exportBackupBtn");
+      const importBackupInput = document.getElementById("importBackupInput");
+
+      if (exportBackupBtn) {
+        exportBackupBtn.addEventListener("click", function () {
+          const allData = {};
+          const keys = store.getKeys();
+          keys.forEach(function (k) {
+            allData[k] = store.getItem(k);
+          });
+          const blob = new Blob([JSON.stringify(allData, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "피치소다_기록_백업_" + todayStr + ".json";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          flashSaved("백업 파일 저장 완료 💾");
+        });
+      }
+
+      if (importBackupInput) {
+        importBackupInput.addEventListener("change", function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            try {
+              const data = JSON.parse(ev.target.result);
+              let count = 0;
+              Object.keys(data).forEach(function (k) {
+                store.setItem(k, data[k]);
+                count++;
+              });
+              renderAll();
+              flashSaved("백업 복원 완료 (" + count + "개) ✨");
+              alert("백업 파일의 기록을 안전하게 모두 불러왔어요!");
+            } catch (err) {
+              alert("올바른 피치소다 백업 파일이 아니에요.");
+            }
+          };
+          reader.readAsText(file);
+        });
       }
 
       renderAll();

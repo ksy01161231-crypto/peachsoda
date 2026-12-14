@@ -854,6 +854,50 @@
       flex-wrap: wrap;
     }
 
+    .diary-finish-wrap {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .diary-finish-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(120deg, var(--accent), var(--blue));
+      box-shadow: 0 6px 16px rgba(232, 93, 138, 0.22);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .diary-finish-btn:active {
+      transform: scale(0.98);
+    }
+
+    .diary-finish-stamp {
+      display: none;
+      text-align: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 14.5px;
+      font-weight: 700;
+      word-break: keep-all;
+    }
+
+    .diary-finish-stamp.show {
+      display: block;
+      animation: saveBlink 0.7s ease;
+    }
+
     .prompt-btn {
       border: 1px solid var(--line);
       background: var(--paper-2);
@@ -1370,6 +1414,11 @@
           </div>
           <div class="prompt-hint" id="promptHint"></div>
 
+          <div class="diary-finish-wrap">
+            <button type="button" class="diary-finish-btn" id="diaryFinishBtn">✨ 오늘 일기 마무리하기</button>
+            <div class="diary-finish-stamp" id="diaryFinishStamp"></div>
+          </div>
+
           <hr class="thoughts-divider" />
           <div class="card-head" style="margin-bottom: 10px;">
             <h3 class="card-title" style="font-size: 14.5px;">💭 짧은 생각 조각</h3>
@@ -1568,6 +1617,8 @@
       const charCount = document.getElementById("charCount");
       const promptIdeaBtn = document.getElementById("promptIdeaBtn");
       const promptHint = document.getElementById("promptHint");
+      const diaryFinishBtn = document.getElementById("diaryFinishBtn");
+      const diaryFinishStamp = document.getElementById("diaryFinishStamp");
 
       const thoughtForm = document.getElementById("thoughtForm");
       const thoughtInput = document.getElementById("thoughtInput");
@@ -1702,6 +1753,7 @@
           mood: moods.join(" · "),
           title: data.title || "",
           body: data.body || "",
+          finishedAt: data.finishedAt || "",
           updatedAt: new Date().toISOString()
         };
         if (moods.length === 0 && !clean.title.trim() && !clean.body.trim()) {
@@ -1966,6 +2018,16 @@
         chips.forEach(function (chip) {
           chip.classList.toggle("active", moods.indexOf(chip.getAttribute("data-mood")) !== -1);
         });
+
+        if (diaryFinishStamp) {
+          if (d.finishedAt) {
+            diaryFinishStamp.textContent = "💖 오늘 하루가 예쁘게 담겼어요! (" + d.finishedAt + " 기록 완료)";
+            diaryFinishStamp.classList.add("show");
+          } else {
+            diaryFinishStamp.textContent = "";
+            diaryFinishStamp.classList.remove("show");
+          }
+        }
       }
 
       function renderThoughts() {
@@ -2507,6 +2569,21 @@
         promptHint.textContent = "💭 " + PROMPTS[promptIdx];
         promptHint.classList.add("show");
       });
+
+      if (diaryFinishBtn) {
+        diaryFinishBtn.addEventListener("click", function () {
+          const d = getDiary(currentDate);
+          d.title = diaryTitle.value;
+          d.body = diaryBody.value;
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, "0");
+          const mm = String(now.getMinutes()).padStart(2, "0");
+          d.finishedAt = hh + ":" + mm;
+          saveDiary(currentDate, d);
+          renderDiary();
+          flashSaved("오늘 기록 마무리 완료 💖", true);
+        });
+      }
 
       // Quick Thoughts
       thoughtForm.addEventListener("submit", function (e) {

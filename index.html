@@ -91,8 +91,9 @@
 
     .brand {
       display: flex;
-      align-items: baseline;
-      gap: 10px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
     }
 
     .brand-title {
@@ -109,19 +110,39 @@
     }
 
     .save-pill {
-      font-size: 12px;
-      color: var(--sage);
-      background: var(--sage-soft);
-      padding: 3px 9px;
-      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      background: transparent;
+      padding: 1px 2px;
       font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
+      opacity: 0.9;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: color 0.2s ease;
     }
 
-    .save-pill.saving {
-      opacity: 1;
+    .save-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #48b878;
+      display: inline-block;
+    }
+
+    @keyframes saveBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      25%, 75% { opacity: 0.25; transform: scale(1.12); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+
+    .save-pill.blink {
+      color: var(--accent);
+      animation: saveBlink 1.3s ease-in-out 2;
+    }
+
+    .save-pill.blink .save-dot {
+      background: var(--accent);
     }
 
     .backup-box {
@@ -1202,7 +1223,7 @@
     <header class="topbar">
       <div class="brand">
         <h1 class="brand-title">🍑🫧 피치소다</h1>
-        <span id="savePill" class="save-pill">저장됨 ✓</span>
+        <span id="savePill" class="save-pill"><span class="save-dot"></span><span id="saveText">자동 저장 중</span></span>
       </div>
       <div class="view-tabs" role="tablist">
         <button class="view-tab active" data-view="today" role="tab">오늘 기록</button>
@@ -1443,8 +1464,8 @@
         <div class="important-star-box">
           <div class="important-star-title">⭐ 주의사항! 꼭 기억해 주세요</div>
           <div class="important-star-body">
-            🟢 <strong>2분 자동 저장 켜짐</strong> — 피치소다는 쓰는 즉시 &amp; 2분마다 폰에 자동으로 안전 저장돼요.<br />
-            다만 폰 설정에서 <strong>인터넷 사용 기록·사이트 데이터 삭제</strong>를 하거나 앱을 지우면 기록도 함께 사라지니, 중요한 날이나 폰을 바꾸기 전엔 아래 버튼으로 <strong>백업 파일</strong>을 꼭 저장해 두세요!
+            폰 설정에서 <strong>인터넷 사용 기록·사이트 데이터 삭제</strong>를 하거나 앱을 지우면 기록도 함께 사라져요.<br />
+            중요한 날이나 폰을 바꾸기 전엔 아래 버튼으로 <strong>백업 파일</strong>을 꼭 저장해 두세요!
           </div>
         </div>
         <div class="backup-title">💾 내 소중한 기록 영구 보관</div>
@@ -1520,6 +1541,7 @@
 
       // Elements
       const savePill = document.getElementById("savePill");
+      const saveText = document.getElementById("saveText");
       const dateLabel = document.getElementById("dateLabel");
       const goTodayBtn = document.getElementById("goTodayBtn");
       const openCalBtn = document.getElementById("openCalBtn");
@@ -1583,13 +1605,18 @@
       const archiveList = document.getElementById("archiveList");
       const archiveEmpty = document.getElementById("archiveEmpty");
 
-      function flashSaved(customMsg) {
-        savePill.textContent = customMsg || "저장됨 ✓";
-        savePill.classList.add("saving");
+      function flashSaved(customMsg, shouldBlink) {
+        if (saveText) saveText.textContent = customMsg || "저장됨 ✓";
+        if (shouldBlink) {
+          savePill.classList.remove("blink");
+          void savePill.offsetWidth;
+          savePill.classList.add("blink");
+        }
         clearTimeout(saveTimer);
         saveTimer = setTimeout(function () {
-          savePill.classList.remove("saving");
-        }, 1200);
+          savePill.classList.remove("blink");
+          if (saveText) saveText.textContent = "자동 저장 중";
+        }, shouldBlink ? 2700 : 1200);
       }
 
       function safeParse(raw) {
@@ -2534,7 +2561,7 @@
         } catch (e) {}
       }
 
-      // 2분마다 자동 저장 주기 실행
+      // 2분마다 자동 저장 주기 실행 (깜빡깜빡 알림)
       setInterval(function () {
         if (currentDate) {
           const d = getDiary(currentDate);
@@ -2542,7 +2569,7 @@
             d.title = diaryTitle.value;
             d.body = diaryBody.value;
             saveDiary(currentDate, d);
-            flashSaved("2분 자동 저장 완료 ✨");
+            flashSaved("2분 자동 저장 완료 ✨", true);
           }
         }
       }, 120000);

@@ -2570,10 +2570,9 @@
                 count++;
               });
               renderAll();
-              flashSaved("백업 복원 완료 (" + count + "개) ✨");
-              alert("백업 파일의 기록을 안전하게 모두 불러왔어요!");
+              flashSaved("백업 기록 복원 완료 (" + count + "개) ✨");
             } catch (err) {
-              alert("올바른 피치소다 백업 파일이 아니에요.");
+              flashSaved("올바른 백업 파일이 아니에요 ⚠️");
             }
           };
           reader.readAsText(file);

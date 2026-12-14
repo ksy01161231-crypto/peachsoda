@@ -191,6 +191,32 @@
       border: 1px solid var(--line);
     }
 
+    .important-star-box {
+      margin: 0 auto 14px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: rgba(232, 148, 100, 0.14);
+      border: 1.5px solid rgba(232, 148, 100, 0.48);
+      text-align: left;
+      word-break: keep-all;
+      line-height: 1.55;
+    }
+
+    .important-star-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .important-star-body {
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
     .view-tabs {
       display: flex;
       background: var(--paper-2);
@@ -1431,8 +1457,15 @@
       </div>
 
       <div class="backup-box">
+        <div class="important-star-box">
+          <div class="important-star-title">⭐ 중요! 꼭 기억해 주세요</div>
+          <div class="important-star-body">
+            피치소다는 쓰는 즉시 &amp; 2분마다 폰에 자동 저장되지만, 폰 설정에서 <strong>인터넷 사용 기록·사이트 데이터 삭제</strong>를 하거나 앱을 지우면 기록도 함께 사라져요.<br />
+            중요한 날이나 폰을 바꾸기 전엔 아래 버튼으로 <strong>백업 파일</strong>을 꼭 저장해 두세요!
+          </div>
+        </div>
         <div class="backup-title">💾 내 소중한 기록 영구 보관</div>
-        <div class="backup-desc">피치소다는 글을 쓸 때마다 기기에 2분마다 실시간으로 안전하게 자동 저장돼요. 폰을 바꾸거나 영구 보관하고 싶을 때 파일로 안전하게 백업해 둘 수 있어요!</div>
+        <div class="backup-desc">아래 버튼으로 내 일기와 할 일을 언제든 파일로 안전하게 저장하고 다시 불러올 수 있어요.</div>
         <div class="backup-btns">
           <button type="button" class="backup-btn primary" id="exportBackupBtn">📥 전체 기록 파일로 백업</button>
           <label class="backup-btn secondary" for="importBackupInput">📤 백업 파일 불러오기</label>

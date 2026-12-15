@@ -1689,7 +1689,7 @@
         { label: "2026~2035년 (10년)", start: 2026, end: 2035 },
         { label: "2036~2045년 (10년)", start: 2036, end: 2045 },
         { label: "2046~2055년 (10년)", start: 2046, end: 2055 },
-        { label: "2056~2060년 (5년)", start: 2056, end: 2060 }
+        { label: "2056~2065년 (10년)", start: 2056, end: 2065 }
       ];
 
       function getDecadeIdxForYear(y) {
@@ -1702,7 +1702,7 @@
       const nowDate = new Date();
       const todayStr = formatDateStr(nowDate);
       let currentDate = todayStr;
-      let calYear = Math.max(2026, Math.min(2060, nowDate.getFullYear()));
+      let calYear = Math.max(2026, Math.min(2065, nowDate.getFullYear()));
       let calMonth = nowDate.getMonth() + 1;
       let currentDecadeIdx = getDecadeIdxForYear(calYear);
       let calMode = "months"; // "years" | "months" | "days"
@@ -2601,7 +2601,7 @@
       nextDayBtn.addEventListener("click", function () {
         const d = parseDateStr(currentDate);
         d.setDate(d.getDate() + 1);
-        if (d.getFullYear() <= 2060) {
+        if (d.getFullYear() <= 2065) {
           currentDate = formatDateStr(d);
           renderAll();
         }
@@ -2670,7 +2670,7 @@
       });
 
       nextYearBtn.addEventListener("click", function () {
-        if (calYear < 2060) {
+        if (calYear < 2065) {
           calYear++;
           currentDecadeIdx = getDecadeIdxForYear(calYear);
           renderCalendar();
@@ -2704,7 +2704,7 @@
       nextMonthBtn.addEventListener("click", function () {
         if (calMonth < 12) {
           calMonth++;
-        } else if (calYear < 2060) {
+        } else if (calYear < 2065) {
           calYear++;
           calMonth = 1;
           currentDecadeIdx = getDecadeIdxForYear(calYear);

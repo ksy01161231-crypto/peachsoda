@@ -3189,9 +3189,14 @@
           }
           const pref = editingTarget.prefix;
           closeEditItemModal();
-          if (pref === ROUTINE_PREFIX) renderRoutines();
-          else if (pref === TODO_PREFIX) renderTodos();
-          else if (pref === THOUGHT_PREFIX) renderThoughts();
+          if (pref === ROUTINE_PREFIX) {
+            clearTrash(TRASH_ROUTINE_KEY);
+            renderRoutines();
+            checkRoutineAlarms();
+          } else if (pref === TODO_PREFIX) {
+            clearTrash(TRASH_TODO_KEY);
+            renderTodos();
+          } else if (pref === THOUGHT_PREFIX) renderThoughts();
           flashSaved("수정 완료 ✨");
         });
       }

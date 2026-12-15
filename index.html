@@ -2085,8 +2085,13 @@
         if (!item) return;
         const arr = getTrash(key);
         arr.push(item);
-        if (arr.length > 20) arr.shift();
+        while (arr.length > 3) arr.shift();
         store.setItem(key, JSON.stringify(arr));
+      }
+
+      function clearTrash(key) {
+        store.setItem(key, "[]");
+        updateUndoButtons();
       }
 
       function updateUndoButtons() {
@@ -2930,11 +2935,13 @@
           createdAt: new Date().toISOString()
         };
         saveItem(ROUTINE_PREFIX, item);
+        clearTrash(TRASH_ROUTINE_KEY);
         routineInput.value = "";
         const rItems = getRoutinesForDay(currentDate);
         const rIdx = rItems.findIndex(function (x) { return x.id === item.id; });
         routinePage = rIdx >= 0 ? Math.floor(rIdx / PAGE_SIZE) + 1 : Math.ceil(rItems.length / PAGE_SIZE);
         renderRoutines();
+        checkRoutineAlarms();
       });
 
       // Todo submit
@@ -2958,6 +2965,7 @@
           createdAt: new Date().toISOString()
         };
         saveItem(TODO_PREFIX, item);
+        clearTrash(TRASH_TODO_KEY);
         todoInput.value = "";
         isStarred = false;
         starToggle.classList.remove("active");
@@ -3258,12 +3266,63 @@
         routineAlarmBtn.textContent = on ? "🔔 5분 전 알림 켜짐" : "🔕 5분 전 알림";
       }
 
+      function playAlarmChime() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = new AC();
+          [587.33, 880].forEach(function (freq, idx) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.16);
+            gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + idx * 0.16 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.16 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.16);
+            osc.stop(ctx.currentTime + idx * 0.16 + 0.36);
+          });
+        } catch (e) {}
+      }
+
+      function showAlarmBanner(title, body) {
+        let banner = document.getElementById("psAlarmBanner");
+        if (!banner) {
+          banner = document.createElement("div");
+          banner.id = "psAlarmBanner";
+          banner.style.cssText = "position:fixed; top:16px; left:50%; transform:translateX(-50%); width:min(92vw, 390px); background:linear-gradient(135deg,#fff0f6,#eaf5ff); border:2px solid #ff6f91; border-radius:18px; padding:14px 16px; box-shadow:0 12px 28px rgba(0,0,0,0.18); z-index:9999; display:flex; align-items:center; justify-content:space-between; gap:12px;";
+          document.body.appendChild(banner);
+        }
+        banner.innerHTML = "";
+        const info = document.createElement("div");
+        info.style.cssText = "flex:1; min-width:0;";
+        const tEl = document.createElement("div");
+        tEl.style.cssText = "font-size:14px; font-weight:800; color:#c2255c; margin-bottom:2px;";
+        tEl.textContent = title;
+        const bEl = document.createElement("div");
+        bEl.style.cssText = "font-size:15.5px; font-weight:700; color:#1f2421; word-break:keep-all;";
+        bEl.textContent = body;
+        info.appendChild(tEl);
+        info.appendChild(bEl);
+        const okBtn = document.createElement("button");
+        okBtn.type = "button";
+        okBtn.textContent = "확인";
+        okBtn.style.cssText = "border:none; background:#ff5e9e; color:#fff; font-weight:800; font-size:13.5px; padding:8px 13px; border-radius:12px; cursor:pointer; flex-shrink:0;";
+        okBtn.onclick = function () { banner.remove(); };
+        banner.appendChild(info);
+        banner.appendChild(okBtn);
+      }
+
       function sendRoutineNotification(item) {
         const title = "⏰ 5분 뒤 하루 일과 시간이에요!";
         const body = (item.time ? "[" + item.time + "] " : "") + item.text;
         try {
-          if (navigator.vibrate) navigator.vibrate([220, 100, 220]);
+          if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 250]);
         } catch (e) {}
+        playAlarmChime();
+        showAlarmBanner(title, body);
         flashSaved("⏰ " + body);
 
         if ("Notification" in window && Notification.permission === "granted") {
@@ -3271,7 +3330,7 @@
             body: body,
             icon: "./icon-192.png",
             badge: "./icon-192.png",
-            vibrate: [220, 100, 220],
+            vibrate: [250, 120, 250],
             tag: "ps-routine-" + item.id,
             renotify: true
           };
@@ -3291,11 +3350,8 @@
         if (!isAlarmOn()) return;
         const now = new Date();
         const today = getLocalDateStr(now);
-        const raw = store.getItem(ROUTINE_PREFIX + today);
-        if (!raw) return;
-        let items = [];
-        try { items = JSON.parse(raw) || []; } catch (e) { return; }
-        if (!items.length) return;
+        const items = getRoutinesForDay(today);
+        if (!items || !items.length) return;
 
         const firedKey = "ps_alarm_fired_" + today;
         let fired = {};
@@ -3315,7 +3371,7 @@
           if (isNaN(hh) || isNaN(mm)) return;
           const itemMin = hh * 60 + mm;
           const diff = itemMin - nowMin;
-          if (diff > 0 && diff <= 5) {
+          if (diff >= 0 && diff <= 5) {
             const sig = t + "|" + (item.text || "");
             if (fired[item.id] !== sig) {
               fired[item.id] = sig;

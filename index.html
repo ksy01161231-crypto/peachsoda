@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>피치소다</title>
-<meta name="theme-color" content="#ff6b9d">
+<meta name="theme-color" content="#ff6f91">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -424,9 +424,21 @@
     /* Routine / Daily Schedule */
     .routine-form {
       display: flex;
-      gap: 6px;
+      gap: 8px;
       margin-bottom: 12px;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .routine-form .todo-input {
+      order: -1;
+      flex: 1 1 100%;
+      width: 100%;
+    }
+
+    .routine-form .add-btn {
+      margin-left: auto;
+      padding: 10px 18px;
     }
 
     .time-input {
@@ -457,9 +469,10 @@
 
     .routine-item {
       display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 10px 11px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 7px;
+      padding: 11px 13px;
       border-radius: 14px;
       background: var(--bg);
       border: 1px solid transparent;
@@ -467,10 +480,20 @@
       transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
     }
 
-    .routine-item .ox-group,
-    .routine-item .routine-time,
-    .routine-item .del-btn {
-      margin-top: 2px;
+    .item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .item-top-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      min-width: 0;
     }
 
     .routine-item.done {
@@ -638,19 +661,14 @@
 
     .todo-item {
       display: flex;
-      align-items: flex-start;
-      gap: 9px;
-      padding: 10px 12px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 7px;
+      padding: 11px 13px;
       border-radius: 14px;
       background: var(--bg);
       border: 1px solid transparent;
       transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-    }
-
-    .todo-item .ox-group,
-    .todo-item .star-btn,
-    .todo-item .del-btn {
-      margin-top: 2px;
     }
 
     .todo-item.priority {
@@ -2221,16 +2239,20 @@
           const li = document.createElement("li");
           li.className = "routine-item" + (st === "done" ? " done" : st === "hold" ? " hold" : st === "missed" ? " missed" : "");
 
-          li.appendChild(createOxGroup(item, ROUTINE_PREFIX, renderRoutines));
+          const top = document.createElement("div");
+          top.className = "item-top";
+          const topLeft = document.createElement("div");
+          topLeft.className = "item-top-left";
+          topLeft.appendChild(createOxGroup(item, ROUTINE_PREFIX, renderRoutines));
 
           if (item.time) {
             const tm = document.createElement("span");
             tm.className = "routine-time";
             tm.textContent = item.time;
-            li.appendChild(tm);
+            topLeft.appendChild(tm);
           }
 
-          const txt = document.createElement("span");
+          const txt = document.createElement("div");
           txt.className = "routine-text";
           txt.textContent = item.text;
           txt.style.cursor = "pointer";
@@ -2264,8 +2286,10 @@
           actions.appendChild(editBtn);
           actions.appendChild(del);
 
+          top.appendChild(topLeft);
+          top.appendChild(actions);
+          li.appendChild(top);
           li.appendChild(txt);
-          li.appendChild(actions);
           routineList.appendChild(li);
         });
         renderPager(routinePager, items.length, routinePage, function (p) {
@@ -2310,7 +2334,11 @@
           const li = document.createElement("li");
           li.className = "todo-item" + (st === "done" ? " done" : st === "hold" ? " hold" : st === "missed" ? " missed" : "") + (item.priority === "high" ? " priority" : "");
 
-          li.appendChild(createOxGroup(item, TODO_PREFIX, renderTodos));
+          const top = document.createElement("div");
+          top.className = "item-top";
+          const topLeft = document.createElement("div");
+          topLeft.className = "item-top-left";
+          topLeft.appendChild(createOxGroup(item, TODO_PREFIX, renderTodos));
 
           const body = document.createElement("div");
           body.className = "todo-body";
@@ -2329,7 +2357,7 @@
             const meta = document.createElement("div");
             meta.className = "todo-meta";
             meta.textContent = item.date === todayStr ? "오늘 (" + item.date + ")" : item.date;
-            body.appendChild(meta);
+            topLeft.appendChild(meta);
           }
 
           const actions = document.createElement("div");
@@ -2357,8 +2385,10 @@
           actions.appendChild(editBtn);
           actions.appendChild(del);
 
+          top.appendChild(topLeft);
+          top.appendChild(actions);
+          li.appendChild(top);
           li.appendChild(body);
-          li.appendChild(actions);
           todoList.appendChild(li);
         });
         renderPager(todoPager, visible.length, todoPage, function (p) {

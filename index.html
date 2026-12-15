@@ -1398,6 +1398,30 @@
       transform: scale(0.95);
     }
 
+    .alarm-btn {
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      background: rgba(235, 244, 255, 0.9);
+      color: #2563eb;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .alarm-btn.on {
+      border-color: rgba(255, 94, 158, 0.45);
+      background: rgba(255, 232, 242, 0.95);
+      color: #d6336c;
+    }
+
+    .alarm-btn:active {
+      transform: scale(0.95);
+    }
+
     .empty-illust {
       display: flex;
       flex-direction: column;
@@ -1458,9 +1482,10 @@
         <div class="col-stack">
           <!-- Daily Routine / Schedule -->
           <section class="card" id="panelRoutine">
-            <div class="card-head">
+            <div class="card-head" style="flex-wrap:wrap; gap:8px;">
               <h2 class="card-title">⏰ 하루 일과</h2>
-              <div style="display:flex; align-items:center; gap:6px;">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="alarm-btn" id="routineAlarmBtn">🔕 5분 전 알림</button>
                 <button type="button" class="undo-btn hidden" id="routineUndoBtn">↩️ 되돌리기</button>
                 <span class="badge" id="routineCountBadge">0개</span>
               </div>
@@ -3217,6 +3242,129 @@
           reader.readAsText(file);
         });
       }
+
+      // ===== 하루 일과 5분 전 알림 =====
+      const ALARM_ENABLED_KEY = "ps_alarm_enabled";
+      const routineAlarmBtn = document.getElementById("routineAlarmBtn");
+
+      function isAlarmOn() {
+        return store.getItem(ALARM_ENABLED_KEY) === "1";
+      }
+
+      function updateAlarmBtnUI() {
+        if (!routineAlarmBtn) return;
+        const on = isAlarmOn();
+        routineAlarmBtn.classList.toggle("on", on);
+        routineAlarmBtn.textContent = on ? "🔔 5분 전 알림 켜짐" : "🔕 5분 전 알림";
+      }
+
+      function sendRoutineNotification(item) {
+        const title = "⏰ 5분 뒤 하루 일과 시간이에요!";
+        const body = (item.time ? "[" + item.time + "] " : "") + item.text;
+        try {
+          if (navigator.vibrate) navigator.vibrate([220, 100, 220]);
+        } catch (e) {}
+        flashSaved("⏰ " + body);
+
+        if ("Notification" in window && Notification.permission === "granted") {
+          const opts = {
+            body: body,
+            icon: "./icon-192.png",
+            badge: "./icon-192.png",
+            vibrate: [220, 100, 220],
+            tag: "ps-routine-" + item.id,
+            renotify: true
+          };
+          if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+            navigator.serviceWorker.ready.then(function (reg) {
+              reg.showNotification(title, opts);
+            }).catch(function () {
+              try { new Notification(title, opts); } catch (e) {}
+            });
+          } else {
+            try { new Notification(title, opts); } catch (e) {}
+          }
+        }
+      }
+
+      function checkRoutineAlarms() {
+        if (!isAlarmOn()) return;
+        const now = new Date();
+        const today = getLocalDateStr(now);
+        const raw = store.getItem(ROUTINE_PREFIX + today);
+        if (!raw) return;
+        let items = [];
+        try { items = JSON.parse(raw) || []; } catch (e) { return; }
+        if (!items.length) return;
+
+        const firedKey = "ps_alarm_fired_" + today;
+        let fired = {};
+        try { fired = JSON.parse(store.getItem(firedKey) || "{}") || {}; } catch (e) { fired = {}; }
+
+        const nowMin = now.getHours() * 60 + now.getMinutes();
+        let changed = false;
+
+        items.forEach(function (item) {
+          const st = getItemStatus(item);
+          if (st === "done" || st === "missed") return;
+          const t = (item.time || "").trim();
+          if (!t.includes(":")) return;
+          const parts = t.split(":");
+          const hh = parseInt(parts[0], 10);
+          const mm = parseInt(parts[1], 10);
+          if (isNaN(hh) || isNaN(mm)) return;
+          const itemMin = hh * 60 + mm;
+          const diff = itemMin - nowMin;
+          if (diff > 0 && diff <= 5) {
+            const sig = t + "|" + (item.text || "");
+            if (fired[item.id] !== sig) {
+              fired[item.id] = sig;
+              changed = true;
+              sendRoutineNotification(item);
+            }
+          }
+        });
+
+        if (changed) {
+          store.setItem(firedKey, JSON.stringify(fired));
+        }
+      }
+
+      if (routineAlarmBtn) {
+        updateAlarmBtnUI();
+        routineAlarmBtn.addEventListener("click", function () {
+          if (isAlarmOn()) {
+            store.setItem(ALARM_ENABLED_KEY, "0");
+            updateAlarmBtnUI();
+            flashSaved("5분 전 알림을 껐어요 🔕");
+            return;
+          }
+          if ("Notification" in window && Notification.permission !== "granted") {
+            Notification.requestPermission().then(function (perm) {
+              store.setItem(ALARM_ENABLED_KEY, "1");
+              updateAlarmBtnUI();
+              if (perm === "granted") {
+                flashSaved("🔔 5분 전 폰 알림이 켜졌어요!");
+                checkRoutineAlarms();
+              } else {
+                flashSaved("알림 권한이 꺼져 있어 화면 알림으로만 떠요");
+              }
+            }).catch(function () {
+              store.setItem(ALARM_ENABLED_KEY, "1");
+              updateAlarmBtnUI();
+              flashSaved("🔔 화면 5분 전 알림이 켜졌어요!");
+            });
+          } else {
+            store.setItem(ALARM_ENABLED_KEY, "1");
+            updateAlarmBtnUI();
+            flashSaved("🔔 5분 전 알림이 켜졌어요!");
+            checkRoutineAlarms();
+          }
+        });
+      }
+
+      setInterval(checkRoutineAlarms, 20000);
+      setTimeout(checkRoutineAlarms, 1500);
 
       renderAll();
     })();

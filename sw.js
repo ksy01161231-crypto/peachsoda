@@ -1,5 +1,5 @@
 /* 피치소다 service worker: network first, cache fallback (offline ready) */
-const CACHE_NAME = "peachsoda-v20";
+const CACHE_NAME = "peachsoda-v21";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -49,5 +49,17 @@ self.addEventListener("fetch", (event) => {
           return Response.error();
         })
       )
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        if ("focus" in client) return client.focus();
+      }
+      if (clients.openWindow) return clients.openWindow("./");
+    })
   );
 });

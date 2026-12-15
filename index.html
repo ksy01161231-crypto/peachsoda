@@ -3413,26 +3413,26 @@
             flashSaved("5분 전 알림을 껐어요 🔕");
             return;
           }
-          function activateAlarm(withSystemNoti) {
-            store.setItem(ALARM_ENABLED_KEY, "1");
-            updateAlarmBtnUI();
-            playAlarmChime();
-            try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
-            showAlarmBanner("🔔 5분 전 알림이 켜졌어요!", "일과 5분 전에 이렇게 소리·진동으로 알려 드려요!");
-            if (withSystemNoti) {
-              sendRoutineNotification({ id: "test", time: "알림 테스트", text: "5분 전 알림이 잘 켜졌어요!" });
+          store.setItem(ALARM_ENABLED_KEY, "1");
+          updateAlarmBtnUI();
+          playAlarmChime();
+          try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+          showAlarmBanner("🔔 5분 전 알림이 켜졌어요!", "일과 5분 전에 이렇게 소리·진동으로 알려 드려요!");
+          checkRoutineAlarms();
+
+          try {
+            if ("Notification" in window) {
+              if (Notification.permission === "granted") {
+                sendRoutineNotification({ id: "test", time: "알림 테스트", text: "5분 전 알림이 잘 켜졌어요!" });
+              } else if (typeof Notification.requestPermission === "function") {
+                Promise.resolve(Notification.requestPermission()).then(function (perm) {
+                  if (perm === "granted") {
+                    sendRoutineNotification({ id: "test", time: "알림 테스트", text: "5분 전 알림이 잘 켜졌어요!" });
+                  }
+                }).catch(function () {});
+              }
             }
-            checkRoutineAlarms();
-          }
-          if ("Notification" in window && Notification.permission !== "granted") {
-            Notification.requestPermission().then(function (perm) {
-              activateAlarm(perm === "granted");
-            }).catch(function () {
-              activateAlarm(false);
-            });
-          } else {
-            activateAlarm("Notification" in window && Notification.permission === "granted");
-          }
+          } catch (e) {}
         });
       }
 

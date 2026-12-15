@@ -766,6 +766,67 @@
       background: var(--accent-soft);
     }
 
+    .item-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .edit-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-size: 13.5px;
+      line-height: 1;
+      padding: 3px 6px;
+      cursor: pointer;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .edit-btn:hover {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .edit-modal-backdrop {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(17, 19, 14, 0.45);
+      backdrop-filter: blur(2px);
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .edit-modal-backdrop.open {
+      display: flex;
+    }
+
+    .edit-modal-card {
+      background: var(--card);
+      border-radius: 20px;
+      border: 1.5px solid var(--line);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.16);
+      width: 100%;
+      max-width: 360px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-sizing: border-box;
+      animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes modalPop {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
     .empty-box {
       text-align: center;
       padding: 22px 14px;
@@ -1653,6 +1714,34 @@
     </div>
   </div>
 
+  <!-- 항목 내용 수정 모달 -->
+  <div class="edit-modal-backdrop" id="editItemModalBackdrop">
+    <div class="edit-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0; font-size:18px; color:var(--ink);" id="editModalTitle">✏️ 내용 수정</h3>
+        <button type="button" class="del-btn" id="closeEditModalBtn" style="font-size:20px;">×</button>
+      </div>
+      <div id="editTimeWrap" style="display:none;">
+        <label style="font-size:13px; color:var(--ink-soft); margin-bottom:4px; display:block;">시간 (선택)</label>
+        <input type="text" id="editItemTime" class="routine-input" style="width:100%; font-size:15px; padding:10px 14px; box-sizing:border-box;" placeholder="예: 08:30 또는 아침">
+      </div>
+      <div>
+        <label style="font-size:13px; color:var(--ink-soft); margin-bottom:4px; display:block;">내용</label>
+        <input type="text" id="editItemText" class="routine-input" style="width:100%; font-size:16px; padding:10px 14px; box-sizing:border-box;" placeholder="내용을 입력하세요">
+      </div>
+      <div id="editPriorityWrap" style="display:none; align-items:center; gap:8px;">
+        <label style="font-size:14px; color:var(--ink); display:flex; align-items:center; gap:6px; cursor:pointer;">
+          <input type="checkbox" id="editItemPriority" style="width:18px; height:18px; accent-color:var(--accent);">
+          ⭐ 중요 (우선순위)
+        </label>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <button type="button" class="btn-cancel" id="cancelEditModalBtn" style="flex:1; padding:12px; font-size:15px; border-radius:12px; border:1px solid var(--line); background:#fff; color:var(--ink-soft); cursor:pointer;">취소</button>
+        <button type="button" class="btn-primary" id="saveEditModalBtn" style="flex:1; padding:12px; font-size:15px; border-radius:12px; border:none; background:linear-gradient(135deg, var(--accent), var(--blue)); color:#fff; font-weight:700; cursor:pointer;">저장하기 ✨</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const DIARY_PREFIX = "diary:";
@@ -2144,6 +2233,23 @@
           const txt = document.createElement("span");
           txt.className = "routine-text";
           txt.textContent = item.text;
+          txt.style.cursor = "pointer";
+          txt.title = "눌러서 수정";
+          txt.addEventListener("click", function () {
+            openEditItemModal(ROUTINE_PREFIX, item);
+          });
+
+          const actions = document.createElement("div");
+          actions.className = "item-actions";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "edit-btn";
+          editBtn.setAttribute("aria-label", "수정");
+          editBtn.textContent = "✏️";
+          editBtn.addEventListener("click", function () {
+            openEditItemModal(ROUTINE_PREFIX, item);
+          });
 
           const del = document.createElement("button");
           del.type = "button";
@@ -2155,8 +2261,11 @@
             renderRoutines();
           });
 
+          actions.appendChild(editBtn);
+          actions.appendChild(del);
+
           li.appendChild(txt);
-          li.appendChild(del);
+          li.appendChild(actions);
           routineList.appendChild(li);
         });
         renderPager(routinePager, items.length, routinePage, function (p) {
@@ -2209,6 +2318,11 @@
           const textEl = document.createElement("div");
           textEl.className = "todo-text";
           textEl.textContent = (item.priority === "high" ? "⭐ " : "") + item.text;
+          textEl.style.cursor = "pointer";
+          textEl.title = "눌러서 수정";
+          textEl.addEventListener("click", function () {
+            openEditItemModal(TODO_PREFIX, item);
+          });
           body.appendChild(textEl);
 
           if (todoFilter !== "day") {
@@ -2217,6 +2331,18 @@
             meta.textContent = item.date === todayStr ? "오늘 (" + item.date + ")" : item.date;
             body.appendChild(meta);
           }
+
+          const actions = document.createElement("div");
+          actions.className = "item-actions";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "edit-btn";
+          editBtn.setAttribute("aria-label", "수정");
+          editBtn.textContent = "✏️";
+          editBtn.addEventListener("click", function () {
+            openEditItemModal(TODO_PREFIX, item);
+          });
 
           const del = document.createElement("button");
           del.type = "button";
@@ -2228,8 +2354,11 @@
             renderTodos();
           });
 
+          actions.appendChild(editBtn);
+          actions.appendChild(del);
+
           li.appendChild(body);
-          li.appendChild(del);
+          li.appendChild(actions);
           todoList.appendChild(li);
         });
         renderPager(todoPager, visible.length, todoPage, function (p) {
@@ -2277,6 +2406,11 @@
           const txt = document.createElement("div");
           txt.className = "thought-text";
           txt.textContent = item.text;
+          txt.style.cursor = "pointer";
+          txt.title = "눌러서 수정";
+          txt.addEventListener("click", function () {
+            openEditItemModal(THOUGHT_PREFIX, item);
+          });
 
           const tm = document.createElement("div");
           tm.className = "thought-time";
@@ -2284,6 +2418,18 @@
 
           left.appendChild(txt);
           if (item.timeLabel) left.appendChild(tm);
+
+          const actions = document.createElement("div");
+          actions.className = "item-actions";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "edit-btn";
+          editBtn.setAttribute("aria-label", "수정");
+          editBtn.textContent = "✏️";
+          editBtn.addEventListener("click", function () {
+            openEditItemModal(THOUGHT_PREFIX, item);
+          });
 
           const del = document.createElement("button");
           del.type = "button";
@@ -2295,8 +2441,11 @@
             renderThoughts();
           });
 
+          actions.appendChild(editBtn);
+          actions.appendChild(del);
+
           box.appendChild(left);
-          box.appendChild(del);
+          box.appendChild(actions);
           thoughtList.appendChild(box);
         });
       }
@@ -2908,6 +3057,89 @@
           }
         }
       }, 120000);
+
+      // 항목 내용 수정 모달 로직
+      let editingTarget = null;
+      const editModalBackdrop = document.getElementById("editItemModalBackdrop");
+      const editModalTitle = document.getElementById("editModalTitle");
+      const editTimeWrap = document.getElementById("editTimeWrap");
+      const editItemTime = document.getElementById("editItemTime");
+      const editItemText = document.getElementById("editItemText");
+      const editPriorityWrap = document.getElementById("editPriorityWrap");
+      const editItemPriority = document.getElementById("editItemPriority");
+      const closeEditModalBtn = document.getElementById("closeEditModalBtn");
+      const cancelEditModalBtn = document.getElementById("cancelEditModalBtn");
+      const saveEditModalBtn = document.getElementById("saveEditModalBtn");
+
+      function openEditItemModal(prefix, item) {
+        editingTarget = { prefix: prefix, id: item.id };
+        if (prefix === ROUTINE_PREFIX) {
+          editModalTitle.textContent = "⏰ 하루 일과 수정";
+          editTimeWrap.style.display = "block";
+          editItemTime.value = item.time || "";
+          editPriorityWrap.style.display = "none";
+        } else if (prefix === TODO_PREFIX) {
+          editModalTitle.textContent = "✅ 해야 할 일 수정";
+          editTimeWrap.style.display = "none";
+          editPriorityWrap.style.display = "flex";
+          editItemPriority.checked = item.priority === "high";
+        } else {
+          editModalTitle.textContent = "💭 짧은 생각 수정";
+          editTimeWrap.style.display = "none";
+          editPriorityWrap.style.display = "none";
+        }
+        editItemText.value = item.text || "";
+        editModalBackdrop.classList.add("open");
+        setTimeout(function () { editItemText.focus(); }, 60);
+      }
+
+      function closeEditItemModal() {
+        editModalBackdrop.classList.remove("open");
+        editingTarget = null;
+      }
+
+      if (closeEditModalBtn) closeEditModalBtn.addEventListener("click", closeEditItemModal);
+      if (cancelEditModalBtn) cancelEditModalBtn.addEventListener("click", closeEditItemModal);
+      if (editModalBackdrop) {
+        editModalBackdrop.addEventListener("click", function (e) {
+          if (e.target === editModalBackdrop) closeEditItemModal();
+        });
+      }
+      if (saveEditModalBtn) {
+        saveEditModalBtn.addEventListener("click", function () {
+          if (!editingTarget) return;
+          const newText = editItemText.value.trim();
+          if (!newText) return;
+          const key = editingTarget.prefix + editingTarget.id;
+          const raw = store.getItem(key);
+          if (raw) {
+            try {
+              const obj = JSON.parse(raw);
+              obj.text = newText;
+              if (editingTarget.prefix === ROUTINE_PREFIX) {
+                obj.time = editItemTime.value.trim();
+              } else if (editingTarget.prefix === TODO_PREFIX) {
+                obj.priority = editItemPriority.checked ? "high" : "normal";
+              }
+              store.setItem(key, JSON.stringify(obj));
+            } catch (e) {}
+          }
+          const pref = editingTarget.prefix;
+          closeEditItemModal();
+          if (pref === ROUTINE_PREFIX) renderRoutines();
+          else if (pref === TODO_PREFIX) renderTodos();
+          else if (pref === THOUGHT_PREFIX) renderThoughts();
+          flashSaved("수정 완료 ✨");
+        });
+      }
+      if (editItemText) {
+        editItemText.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            saveEditModalBtn.click();
+          }
+        });
+      }
 
       // Backup & Restore
       const exportBackupBtn = document.getElementById("exportBackupBtn");

@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>피치소다</title>
+<meta name="theme-color" content="#ff6b9d">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="피치소다">
+<meta name="mobile-web-app-capable" content="yes">
   <style>
     :root {
       --bg: #fdf3f7;
@@ -2549,6 +2557,7 @@
         todayView.classList.toggle("hidden", name !== "today");
         calendarView.classList.toggle("hidden", name !== "calendar");
         archiveView.classList.toggle("hidden", name !== "archive");
+        try { localStorage.setItem("peachsoda_active_view", name); } catch (e) {}
 
         if (name === "calendar") {
           renderCalendar();
@@ -2864,7 +2873,7 @@
         daySubtabs.querySelectorAll(".day-subtab").forEach(function (btn) {
           btn.classList.toggle("active", btn.getAttribute("data-panel") === panelName);
         });
-        try { sessionStorage.setItem("peachsoda_day_panel", panelName); } catch (e) {}
+        try { localStorage.setItem("peachsoda_day_panel", panelName); } catch (e) {}
       }
 
       if (daySubtabs) {
@@ -2874,12 +2883,18 @@
           switchDayPanel(btn.getAttribute("data-panel"));
         });
         try {
-          const savedPanel = sessionStorage.getItem("peachsoda_day_panel");
+          const savedPanel = localStorage.getItem("peachsoda_day_panel");
           if (savedPanel === "todo" || savedPanel === "diary" || savedPanel === "routine") {
             switchDayPanel(savedPanel);
           }
         } catch (e) {}
       }
+      try {
+        const savedView = localStorage.getItem("peachsoda_active_view");
+        if (savedView === "today" || savedView === "calendar" || savedView === "archive") {
+          switchView(savedView);
+        }
+      } catch (e) {}
 
       // 2분마다 자동 저장 주기 실행 (깜빡깜빡 알림)
       setInterval(function () {

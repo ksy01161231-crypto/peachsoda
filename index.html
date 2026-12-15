@@ -3259,6 +3259,16 @@
       // ===== 하루 일과 5분 전 알림 =====
       const ALARM_ENABLED_KEY = "ps_alarm_enabled";
       const routineAlarmBtn = document.getElementById("routineAlarmBtn");
+      let sharedAudioCtx = null;
+
+      function unlockAudio() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!sharedAudioCtx) sharedAudioCtx = new AC();
+          if (sharedAudioCtx.state === "suspended") sharedAudioCtx.resume();
+        } catch (e) {}
+      }
 
       function isAlarmOn() {
         return store.getItem(ALARM_ENABLED_KEY) === "1";
@@ -3275,19 +3285,21 @@
         try {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return;
-          const ctx = new AC();
-          [587.33, 880].forEach(function (freq, idx) {
+          if (!sharedAudioCtx) sharedAudioCtx = new AC();
+          if (sharedAudioCtx.state === "suspended") sharedAudioCtx.resume();
+          const ctx = sharedAudioCtx;
+          [587.33, 880, 1046.5].forEach(function (freq, idx) {
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
             osc.type = "sine";
             osc.frequency.value = freq;
-            gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.16);
-            gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + idx * 0.16 + 0.03);
-            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.16 + 0.35);
+            gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.24, ctx.currentTime + idx * 0.14 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.38);
             osc.connect(gain);
             gain.connect(ctx.destination);
-            osc.start(ctx.currentTime + idx * 0.16);
-            osc.stop(ctx.currentTime + idx * 0.16 + 0.36);
+            osc.start(ctx.currentTime + idx * 0.14);
+            osc.stop(ctx.currentTime + idx * 0.14 + 0.4);
           });
         } catch (e) {}
       }
@@ -3394,32 +3406,32 @@
       if (routineAlarmBtn) {
         updateAlarmBtnUI();
         routineAlarmBtn.addEventListener("click", function () {
+          unlockAudio();
           if (isAlarmOn()) {
             store.setItem(ALARM_ENABLED_KEY, "0");
             updateAlarmBtnUI();
             flashSaved("5분 전 알림을 껐어요 🔕");
             return;
           }
-          if ("Notification" in window && Notification.permission !== "granted") {
-            Notification.requestPermission().then(function (perm) {
-              store.setItem(ALARM_ENABLED_KEY, "1");
-              updateAlarmBtnUI();
-              if (perm === "granted") {
-                flashSaved("🔔 5분 전 폰 알림이 켜졌어요!");
-                checkRoutineAlarms();
-              } else {
-                flashSaved("알림 권한이 꺼져 있어 화면 알림으로만 떠요");
-              }
-            }).catch(function () {
-              store.setItem(ALARM_ENABLED_KEY, "1");
-              updateAlarmBtnUI();
-              flashSaved("🔔 화면 5분 전 알림이 켜졌어요!");
-            });
-          } else {
+          function activateAlarm(withSystemNoti) {
             store.setItem(ALARM_ENABLED_KEY, "1");
             updateAlarmBtnUI();
-            flashSaved("🔔 5분 전 알림이 켜졌어요!");
+            playAlarmChime();
+            try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+            showAlarmBanner("🔔 5분 전 알림이 켜졌어요!", "일과 5분 전에 이렇게 소리·진동으로 알려 드려요!");
+            if (withSystemNoti) {
+              sendRoutineNotification({ id: "test", time: "알림 테스트", text: "5분 전 알림이 잘 켜졌어요!" });
+            }
             checkRoutineAlarms();
+          }
+          if ("Notification" in window && Notification.permission !== "granted") {
+            Notification.requestPermission().then(function (perm) {
+              activateAlarm(perm === "granted");
+            }).catch(function () {
+              activateAlarm(false);
+            });
+          } else {
+            activateAlarm("Notification" in window && Notification.permission === "granted");
           }
         });
       }

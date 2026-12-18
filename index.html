@@ -415,22 +415,80 @@
 
     /* Routine / Daily Schedule */
     .routine-form {
-      display: flex;
-      gap: 8px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        "text text text text"
+        "start tilde end add";
+      gap: 8px 6px;
       margin-bottom: 12px;
-      flex-wrap: wrap;
-      align-items: center;
+      align-items: end;
     }
 
     .routine-form .todo-input {
-      order: -1;
-      flex: 1 1 100%;
+      grid-area: text;
       width: 100%;
+      min-width: 0;
+    }
+
+    .routine-time-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .routine-time-field.start { grid-area: start; }
+    .routine-time-field.end { grid-area: end; }
+
+    .routine-time-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      line-height: 1.25;
+      padding-left: 4px;
+      white-space: nowrap;
+    }
+
+    .routine-time-tilde {
+      grid-area: tilde;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-soft);
     }
 
     .routine-form .add-btn {
-      margin-left: auto;
-      padding: 10px 18px;
+      grid-area: add;
+      height: 44px;
+      padding: 0 18px;
+      margin-left: 0;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    .routine-time-field .time-input {
+      width: 100%;
+      min-width: 0;
+      height: 44px;
+      padding: 8px 6px;
+    }
+
+    @media (max-width: 420px) {
+      .routine-form {
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        grid-template-areas:
+          "text text text"
+          "start tilde end"
+          "add add add";
+      }
+
+      .routine-form .add-btn {
+        width: 100%;
+      }
     }
 
     .time-input {
@@ -1510,19 +1568,32 @@
 
             <form class="routine-form" id="routineForm">
               <input
-                id="routineTime"
-                class="time-input"
-                type="time"
-                value="09:00"
-                aria-label="시간"
-              />
-              <input
                 id="routineInput"
                 class="todo-input"
                 type="text"
                 placeholder="일과 적기 (예: 운동)"
                 autocomplete="off"
               />
+              <label class="routine-time-field start">
+                <span class="routine-time-label">시작 시간</span>
+                <input
+                  id="routineTime"
+                  class="time-input"
+                  type="time"
+                  value="09:00"
+                  aria-label="시작 시간"
+                />
+              </label>
+              <span class="routine-time-tilde" aria-hidden="true">~</span>
+              <label class="routine-time-field end">
+                <span class="routine-time-label">종료 시간 (선택)</span>
+                <input
+                  id="routineEndTime"
+                  class="time-input"
+                  type="time"
+                  aria-label="종료 시간 (선택)"
+                />
+              </label>
               <button type="submit" class="add-btn blue">추가</button>
             </form>
 
@@ -1808,7 +1879,11 @@
       </div>
       <div id="editTimeWrap" style="display:none;">
         <label style="font-size:13px; color:var(--ink-soft); margin-bottom:4px; display:block;">시간 (선택)</label>
-        <input type="text" id="editItemTime" class="routine-input" style="width:100%; font-size:15px; padding:10px 14px; box-sizing:border-box;" placeholder="예: 08:30 또는 아침">
+        <div style="display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:6px;">
+          <input type="text" id="editItemTime" class="routine-input" style="width:100%; min-width:0; font-size:15px; padding:10px 12px; box-sizing:border-box;" placeholder="08:30 또는 아침" aria-label="시작 시간">
+          <span style="color:var(--ink-soft); font-weight:700;" aria-hidden="true">~</span>
+          <input type="text" id="editItemEndTime" class="routine-input" style="width:100%; min-width:0; font-size:15px; padding:10px 12px; box-sizing:border-box;" placeholder="09:30 (선택)" aria-label="종료 시간 (선택)">
+        </div>
       </div>
       <div>
         <label style="font-size:13px; color:var(--ink-soft); margin-bottom:4px; display:block;">내용</label>
@@ -1896,6 +1971,7 @@
 
       const routineForm = document.getElementById("routineForm");
       const routineTime = document.getElementById("routineTime");
+      const routineEndTime = document.getElementById("routineEndTime");
       const routineInput = document.getElementById("routineInput");
       const routineList = document.getElementById("routineList");
       const routinePager = document.getElementById("routinePager");
@@ -2093,12 +2169,53 @@
         return items;
       }
 
+      // 기존 "08:30" 형식과 새 "08:30 ~ 09:30"(time + endTime) 형식을 모두 읽는다
+      function parseRoutineTimeRange(time, endTime) {
+        const t = (time || "").trim();
+        const e = (endTime || "").trim();
+        const m = t.match(/^(\d{1,2}:\d{2})\s*[~〜]\s*(\d{1,2}:\d{2})$/);
+        if (m) return { start: m[1], end: e || m[2] };
+        return { start: t, end: e };
+      }
+
+      function formatRoutineTime(item) {
+        if (!item) return "";
+        const p = parseRoutineTimeRange(item.time, item.endTime);
+        if (!p.start && p.end) return "~ " + p.end;
+        if (!p.end) return p.start;
+        return p.start + " ~ " + p.end;
+      }
+
+      function getRoutineSortKey(item) {
+        const t = (item && item.time || "").trim();
+        const m = t.match(/^(\d{1,2}):(\d{2})/);
+        if (m) {
+          const hh = parseInt(m[1], 10);
+          const mm = parseInt(m[2], 10);
+          if (!isNaN(hh) && !isNaN(mm) && hh <= 23 && mm <= 59) {
+            return (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm;
+          }
+        }
+        return t || "99:99";
+      }
+
+      function getRoutineStartMinutes(item) {
+        if (!item) return null;
+        const t = (item.time || "").trim();
+        const m = t.match(/^(\d{1,2}):(\d{2})/);
+        if (!m) return null;
+        const hh = parseInt(m[1], 10);
+        const mm = parseInt(m[2], 10);
+        if (isNaN(hh) || isNaN(mm) || hh > 23 || mm > 59) return null;
+        return hh * 60 + mm;
+      }
+
       function getRoutinesForDay(dateStr) {
         return getItemsByPrefix(ROUTINE_PREFIX)
           .filter(function (r) { return r.date === dateStr; })
           .sort(function (a, b) {
-            const ta = a.time || "99:99";
-            const tb = b.time || "99:99";
+            const ta = getRoutineSortKey(a);
+            const tb = getRoutineSortKey(b);
             if (ta !== tb) return ta.localeCompare(tb);
             return (a.createdAt || "").localeCompare(b.createdAt || "");
           });
@@ -2318,10 +2435,11 @@
           topLeft.className = "item-top-left";
           topLeft.appendChild(createOxGroup(item, ROUTINE_PREFIX, renderRoutines));
 
-          if (item.time) {
+          const timeText = formatRoutineTime(item);
+          if (timeText) {
             const tm = document.createElement("span");
             tm.className = "routine-time";
-            tm.textContent = item.time;
+            tm.textContent = timeText;
             topLeft.appendChild(tm);
           }
 
@@ -2975,6 +3093,7 @@
           id: makeId(),
           date: currentDate,
           time: routineTime.value || "",
+          endTime: routineEndTime ? (routineEndTime.value || "") : "",
           text: text,
           status: "pending",
           createdAt: new Date().toISOString()
@@ -3182,6 +3301,7 @@
       const editModalTitle = document.getElementById("editModalTitle");
       const editTimeWrap = document.getElementById("editTimeWrap");
       const editItemTime = document.getElementById("editItemTime");
+      const editItemEndTime = document.getElementById("editItemEndTime");
       const editItemText = document.getElementById("editItemText");
       const editPriorityWrap = document.getElementById("editPriorityWrap");
       const editItemPriority = document.getElementById("editItemPriority");
@@ -3194,7 +3314,9 @@
         if (prefix === ROUTINE_PREFIX) {
           editModalTitle.textContent = "⏰ 하루 일과 수정";
           editTimeWrap.style.display = "block";
-          editItemTime.value = item.time || "";
+          const tp = parseRoutineTimeRange(item.time, item.endTime);
+          editItemTime.value = tp.start;
+          editItemEndTime.value = tp.end;
           editPriorityWrap.style.display = "none";
         } else if (prefix === TODO_PREFIX) {
           editModalTitle.textContent = "✅ 해야 할 일 수정";
@@ -3235,7 +3357,14 @@
               const obj = JSON.parse(raw);
               obj.text = newText;
               if (editingTarget.prefix === ROUTINE_PREFIX) {
-                obj.time = editItemTime.value.trim();
+                const tp = parseRoutineTimeRange(editItemTime.value, editItemEndTime.value);
+                if (!tp.start && tp.end) {
+                  obj.time = tp.end;
+                  obj.endTime = "";
+                } else {
+                  obj.time = tp.start;
+                  obj.endTime = tp.end;
+                }
               } else if (editingTarget.prefix === TODO_PREFIX) {
                 obj.priority = editItemPriority.checked ? "high" : "normal";
               }
@@ -3389,7 +3518,8 @@
 
       function sendRoutineNotification(item) {
         const title = "⏰ 5분 뒤 하루 일과 시간이에요!";
-        const body = (item.time ? "[" + item.time + "] " : "") + item.text;
+        const timeText = formatRoutineTime(item);
+        const body = (timeText ? "[" + timeText + "] " : "") + item.text;
         try {
           if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 250]);
         } catch (e) {}
@@ -3435,13 +3565,10 @@
         items.forEach(function (item) {
           const st = getItemStatus(item);
           if (st === "done" || st === "missed") return;
+          // 5분 전 알림은 시작 시간을 기준으로 울린다
+          const itemMin = getRoutineStartMinutes(item);
+          if (itemMin === null) return;
           const t = (item.time || "").trim();
-          if (!t.includes(":")) return;
-          const parts = t.split(":");
-          const hh = parseInt(parts[0], 10);
-          const mm = parseInt(parts[1], 10);
-          if (isNaN(hh) || isNaN(mm)) return;
-          const itemMin = hh * 60 + mm;
           const diff = itemMin - nowMin;
           if (diff >= 0 && diff <= 5) {
             const sig = t + "|" + (item.text || "");
